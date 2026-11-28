@@ -306,7 +306,13 @@ bool probeServer(const SpeedTestServer& server, const SpeedTestConfig& config, d
 
     const long probeConnectTimeout = std::min(config.connectTimeoutSeconds, 5L);
 
-    curl_easy_setopt( handle.get(), CURLOPT_TIMEOUT, probeTimeout);
+    if (curl_easy_setopt(handle.get(), CURLOPT_TIMEOUT, probeTimeout) != CURLE_OK){
+
+        error = "Could not configure server probe timeout";
+
+        return false;
+
+    }
 
     curl_easy_setopt(handle.get(), CURLOPT_CONNECTTIMEOUT, probeConnectTimeout);
 
