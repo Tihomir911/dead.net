@@ -513,20 +513,15 @@ bool performUpload(const SpeedTestServer& server,const SpeedTestConfig& config, 
         return false;
     }
 
-    if (curl_easy_setopt(handle.get(), CURLOPT_HTTPHEADER, headers) != CURLE_OK){
-
+    if (curl_easy_setopt(handle.get(), CURLOPT_HTTPHEADER, headers) != CURLE_OK || curl_easy_setopt(handle.get(), CURLOPT_POST, 1L) != CURLE_OK || curl_easy_setopt( handle.get(), CURLOPT_POSTFIELDS, reinterpret_cast<const char*>(payload.data())) != CURLE_OK || curl_easy_setopt(handle.get(), CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(payload.size())) != CURLE_OK) {
+        
         curl_slist_free_all(headers);
 
-        error = "Cloud not configure upload HTTP headers";
+        error = "Could nott configure upload request";
 
         return false;
-    }
-
-    curl_easy_setopt(handle.get(), CURLOPT_POST, 1L);
-
-    curl_easy_setopt( handle.get(), CURLOPT_POSTFIELDS, reinterpret_cast<const char*>(payload.data()));
-
-    curl_easy_setopt(handle.get(), CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(payload.size()));
+    
+    }    
 
     const CURLcode transferResult = curl_easy_perform(handle.get());
 
