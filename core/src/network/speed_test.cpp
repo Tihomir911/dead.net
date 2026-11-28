@@ -310,7 +310,13 @@ bool probeServer(const SpeedTestServer& server, const SpeedTestConfig& config, d
 
     curl_easy_setopt(handle.get(), CURLOPT_CONNECTTIMEOUT, probeConnectTimeout);
 
-    curl_easy_setopt( handle.get(), CURLOPT_HTTPGET, 1L);
+    if (curl_easy_setopt(handle.get(), CURLOPT_HTTPGET, 1L) != CURLE_OK) {
+
+        error = "Could not configure HTTP GET request";
+
+        return false;
+
+    }
 
     const CURLcode result = curl_easy_perform(handle.get());
 
