@@ -203,6 +203,12 @@ int progressCallback(void* userData, curl_off_t , curl_off_t downloadNow, curl_o
 
     notifyProgress(*context, static_cast<std::uint64_t>(transferred));
 
+    if (context->stage == SpeedTestStage::Upload && !context->uploadFinished && transferred >= 0 && static_cast<std::uint64_t>(transferred) >= context->totalBytes){
+
+        context->uploadFinishedAt = Clock::now();
+        context->uploadFinished = true;
+    }
+
     return 0;
 }
 
