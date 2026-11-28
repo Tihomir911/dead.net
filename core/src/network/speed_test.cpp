@@ -175,43 +175,44 @@ std::size_t writeCallback(char*, std::size_t size, std::size_t count, void* user
     return receivedBytes;
 }
 
-int progressCallback(void* userData, curl_off_t , curl_off_t downloadNow, curl_off_t , curl_off_t uploadNow) noexcept {
-    
+
+int progressCallback(void* userData, curl_off_t, curl_off_t downloadNow, curl_off_t, curl_off_t uploadNow) noexcept {
+
     if (userData == nullptr) {
-
         return 0;
-
     }
 
-    auto* context =static_cast<ProgressContext*>(userData);
+    auto* context = static_cast<ProgressContext*>(userData);
 
     curl_off_t transferred = 0;
 
     if (context->stage == SpeedTestStage::Download) {
-        
         transferred = downloadNow;
-    
     } else if (context->stage == SpeedTestStage::Upload) {
-
         transferred = uploadNow;
-
     }
 
     if (transferred < 0) {
         transferred = 0;
     }
 
-    notifyProgress(*context, static_cast<std::uint64_t>(transferred));
-
-    if (context->stage == SpeedTestStage::Upload && !context->uploadFinished && transferred >= 0 && static_cast<std::uint64_t>(transferred) >= context->totalBytes){
+    if (context->stage == SpeedTestStage::Upload &&
+        !context->uploadFinished &&
+        context->totalBytes > 0 &&
+        static_cast<std::uint64_t>(transferred) >= context->totalBytes) {
 
         context->uploadFinishedAt = Clock::now();
         context->uploadFinished = true;
-
     }
+
+    notifyProgress(
+        *context,
+        static_cast<std::uint64_t>(transferred)
+    );
 
     return 0;
 }
+
 
 bool configureCommonOptions(CURL* handle, const std::string& url, const SpeedTestConfig& config, WriteContext& writeContext) {
 
