@@ -35,6 +35,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     deadnet_configure_project(deadnet_speed_test_cli)
     deadnet_enable_warnings(deadnet_speed_test_cli)
 
+endif()
+
 if(BUILD_TESTING)
     add_executable(deadnet_version_test
         tests/common/version_test.cpp
