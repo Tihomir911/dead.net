@@ -26,6 +26,15 @@ target_include_directories(deadnet_core
 deadnet_configure_project(deadnet_core)
 deadnet_enable_warnings(deadnet_core)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+
+    add_executable(deadnet_speed_test_cli tools/speed_test_cli.cpp)
+
+    target_link_libraries(deadnet_speed_test_cli PRIVATE deadnet_core)
+
+    deadnet_configure_project(deadnet_speed_test_cli)
+    deadnet_enable_warnings(deadnet_speed_test_cli)
+
 if(BUILD_TESTING)
     add_executable(deadnet_version_test
         tests/common/version_test.cpp
