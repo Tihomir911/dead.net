@@ -388,7 +388,13 @@ bool performDownload(const SpeedTestServer& server, const SpeedTestConfig& confi
         return false;
     }
 
-        curl_easy_setopt(handle.get(), CURLOPT_HTTPGET, 1L);
+        if (curl_easy_setopt(handle.get(), CURLOPT_HTTPGET, 1L) != CURLE_OK) {
+
+            error = "Could not configure download HTTP GET request";
+
+            return false;
+
+        }
 
         const CURLcode transferResult = curl_easy_perform(handle.get());
 
