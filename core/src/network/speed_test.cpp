@@ -694,6 +694,8 @@ SpeedTestResult SpeedTest::run(const SpeedTestConfig& config, SpeedTestProgressC
 
     std::vector<ServerCandidate> candidates;
 
+    std::string lastProbeError;
+
     for (const auto& server : config.servers) {
         
         double responseTimeMs = 0.0;
@@ -704,12 +706,16 @@ SpeedTestResult SpeedTest::run(const SpeedTestConfig& config, SpeedTestProgressC
 
             candidates.push_back({server, responseTimeMs});
 
+        }else{
+
+            lastProbeError = server.name + ": " + error; 
+
         }
     }
 
     if (candidates.empty()) {
 
-        return fail( "All configured speed-test servers are unavailable" );
+        return fail(lastProbeError.empty() ? "All configured speed-test servers are unavailable" : "All configured speed-test servers are unavailable. Last error: " + lastProbeError);
 
     }
 
