@@ -526,6 +526,8 @@ bool performUpload(const SpeedTestServer& server,const SpeedTestConfig& config, 
     
     }    
 
+    const auto transferStartTime = Clock::now();
+
     const CURLcode transferResult = curl_easy_perform(handle.get());
 
     curl_slist_free_all(headers);
@@ -540,8 +542,6 @@ bool performUpload(const SpeedTestServer& server,const SpeedTestConfig& config, 
     }
 
     double preTransferTime = 0.0;
-
-    const auto transferStartTime = Clock::now();
 
     const CURLcode preTransferResult = curl_easy_getinfo(handle.get(), CURLINFO_PRETRANSFER_TIME, &preTransferTime);
 
