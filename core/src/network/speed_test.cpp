@@ -159,7 +159,8 @@ std::size_t writeCallback(char*, std::size_t size, std::size_t count, void* user
 
     auto* context = static_cast<WriteContext*>(userData);
 
-    if (receivedBytes > context->maxBytes - context->transferredBytes) {
+    if (context->transferredBytes > context->maxBytes ||
+        receivedBytes > context->maxBytes - context->transferredBytes) {
 
         return 0;
 
