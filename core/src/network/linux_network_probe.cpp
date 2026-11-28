@@ -30,7 +30,7 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
-constexpr int PING_ATTEMPTS = 2;
+constexpr int PING_ATTEMPTS = 5;
 constexpr int PING_TIMEOUT_MS = 800;
 constexpr int PING_INTERVAL_MS = 100;
 

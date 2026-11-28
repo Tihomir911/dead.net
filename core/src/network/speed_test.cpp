@@ -163,8 +163,7 @@ std::size_t writeCallback(char*, std::size_t size, std::size_t count, void* user
 
     auto* context = static_cast<WriteContext*>(userData);
 
-    if (context->transferredBytes > context->maxBytes ||
-        receivedBytes > context->maxBytes - context->transferredBytes) {
+    if (context->transferredBytes > context->maxBytes || receivedBytes > context->maxBytes - context->transferredBytes) {
 
         return 0;
 
@@ -196,23 +195,16 @@ int progressCallback(void* userData, curl_off_t, curl_off_t downloadNow, curl_of
         transferred = 0;
     }
 
-    if (context->stage == SpeedTestStage::Upload &&
-        !context->uploadFinished &&
-        context->totalBytes > 0 &&
-        static_cast<std::uint64_t>(transferred) >= context->totalBytes) {
+    if (context->stage == SpeedTestStage::Upload && !context->uploadFinished && context->totalBytes > 0 && static_cast<std::uint64_t>(transferred) >= context->totalBytes) {
 
         context->uploadFinishedAt = Clock::now();
         context->uploadFinished = true;
     }
 
-    notifyProgress(
-        *context,
-        static_cast<std::uint64_t>(transferred)
-    );
+    notifyProgress(*context, static_cast<std::uint64_t>(transferred));
 
     return 0;
 }
-
 
 bool configureCommonOptions(CURL* handle, const std::string& url, const SpeedTestConfig& config, WriteContext& writeContext) {
 
@@ -721,19 +713,11 @@ SpeedTestResult SpeedTest::run(const SpeedTestConfig& config, SpeedTestProgressC
 
     }
 
-    std::sort(
-
-        candidates.begin(),
-        candidates.end(),
-
-        [](const ServerCandidate& left,
-           const ServerCandidate& right) {
-            return left.responseTimeMs <
-                   right.responseTimeMs;
-
-        }
+    std::sort(candidates.begin(), candidates.end(), [](const ServerCandidate& left, const ServerCandidate& right) 
+    {
+        return left.responseTimeMs < right.responseTimeMs;
+    }
     );
-
 
     std::string lastError;
 
