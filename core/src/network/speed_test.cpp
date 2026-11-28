@@ -207,6 +207,7 @@ int progressCallback(void* userData, curl_off_t , curl_off_t downloadNow, curl_o
 
         context->uploadFinishedAt = Clock::now();
         context->uploadFinished = true;
+
     }
 
     return 0;
@@ -539,21 +540,34 @@ bool performUpload(const SpeedTestServer& server,const SpeedTestConfig& config, 
     }
 
     double preTransferTime = 0.0;
-    double startTransferTime = 0.0;
+
+    const auto transferStartTime = Clock::now();
 
     const CURLcode preTransferResult = curl_easy_getinfo(handle.get(), CURLINFO_PRETRANSFER_TIME, &preTransferTime);
 
-    const CURLcode startTimeResult = curl_easy_getinfo(handle.get(), CURLINFO_STARTTRANSFER_TIME, &startTransferTime);
-
-    if (preTransferResult != CURLE_OK || startTimeResult != CURLE_OK) {
+    if (preTransferResult != CURLE_OK) {
+        
         error = "Could not retrieve upload timing";
+
         return false;
     }
 
-    const double durationSeconds = startTransferTime - preTransferTime;
+    if (!progressContext.uploadFinished) {
+        
+        error = "Upload completion time was not recorded";
+
+        return false;
+
+    }
+
+    const auto uploadStartedAt = transferStartTime + std::chrono::duration_cast<Clock::duration>( std::chrono::duration<double>(preTransferTime));
+
+    const double durationSeconds = std::chrono::duration<double>(progressContext.uploadFinishedAt - uploadStartedAt).count();
 
     if (durationSeconds <= 0.0) {
-        error = "Invalid upload duration";
+
+        error = "Inavalid upload duration";
+
         return false;
     }
 
