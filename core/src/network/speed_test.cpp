@@ -60,6 +60,10 @@ struct ProgressContext {
     std::string serverName;
 
     SpeedTestProgressCallback* callback{nullptr};
+
+    Clock::time_point uploadFinishedAt{};
+
+    bool uploadFinished{false};
 };
 
 struct ServerCandidate {
@@ -171,16 +175,7 @@ std::size_t writeCallback(char*, std::size_t size, std::size_t count, void* user
     return receivedBytes;
 }
 
-int progressCallback(
-
-    void* userData,
-
-    curl_off_t ,
-    curl_off_t downloadNow,
-    curl_off_t ,
-    curl_off_t uploadNow
-
-) noexcept {
+int progressCallback(void* userData, curl_off_t , curl_off_t downloadNow, curl_off_t , curl_off_t uploadNow) noexcept {
     
     if (userData == nullptr) {
 
@@ -362,6 +357,7 @@ bool probeServer(const SpeedTestServer& server, const SpeedTestConfig& config, d
 }
 
 bool performDownload(const SpeedTestServer& server, const SpeedTestConfig& config, SpeedTestResult& result, SpeedTestProgressCallback& callback, std::string& error) {
+    
     CurlHandle handle{curl_easy_init()};
 
     if (!handle) {
@@ -570,12 +566,7 @@ SpeedTest::SpeedTest(NetworkProbe& networkProbe) noexcept
     : networkProbe_(networkProbe) {
 }
 
-SpeedTestResult SpeedTest::run(
-
-    const SpeedTestConfig& config,
-    SpeedTestProgressCallback progressCallback
-
-) const {
+SpeedTestResult SpeedTest::run(const SpeedTestConfig& config, SpeedTestProgressCallback progressCallback) const {
 
     SpeedTestResult result;
 
