@@ -314,7 +314,12 @@ bool probeServer(const SpeedTestServer& server, const SpeedTestConfig& config, d
 
     }
 
-    curl_easy_setopt(handle.get(), CURLOPT_CONNECTTIMEOUT, probeConnectTimeout);
+    if(curl_easy_setopt(handle.get(), CURLOPT_CONNECTTIMEOUT, probeConnectTimeout) != CURLE_OK){
+
+        error = "Could not configure server probe connection timeout";
+
+        return false;
+    }
 
     if (curl_easy_setopt(handle.get(), CURLOPT_HTTPGET, 1L) != CURLE_OK) {
 
