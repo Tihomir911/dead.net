@@ -513,7 +513,14 @@ bool performUpload(const SpeedTestServer& server,const SpeedTestConfig& config, 
         return false;
     }
 
-    curl_easy_setopt(handle.get(), CURLOPT_HTTPHEADER, headers);
+    if (curl_easy_setopt(handle.get(), CURLOPT_HTTPHEADER, headers) != CURLE_OK){
+
+        curl_slist_free_all(headers);
+
+        error = "Cloud not configure upload HTTP headers";
+
+        return false;
+    }
 
     curl_easy_setopt(handle.get(), CURLOPT_POST, 1L);
 
