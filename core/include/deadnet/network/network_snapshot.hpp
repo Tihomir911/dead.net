@@ -5,17 +5,18 @@
 #include "deadnet/network/network_measurement.hpp"
 #include "deadnet/network/network_quality.hpp"
 
-namecpase deadnet::network {
+namespace deadnet::network {
 
     struct NetworkSnapshot {
 
-        ConnectionStatus status{connectionStatus::Unknown};
+        ConnectionStatus status{ConnectionStatus::Unknown};
 
-        NetworkQuality qualyti{NetworkQuality::Unknown};
-        
+        NetworkQuality quality{NetworkQuality::Unknown};
+
         NetworkInterface interface{};
 
         NetworkMeasurement measurement{};
+        
     };
 
 }
