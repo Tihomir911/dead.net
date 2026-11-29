@@ -10,8 +10,8 @@ CREATE TABLE measurements (
     longitude REAL NOT NULL,
     download_mbps REAL,
     upload_mbps REAL,
-    ping_ms INTEGER,
-    jitter_ms INTEGER,
+    ping_ms REAL,
+    jitter_ms REAL,
     packet_loss_percent REAL,
     connection_type TEXT,
     measured_at TEXT NOT NULL,
@@ -26,8 +26,8 @@ CREATE TABLE measurements (
     CHECK (latitude >= -90 AND latitude <= 90),
     CHECK (longitude >= -180 AND longitude <= 180),
     FOREIGN KEY(session_id) REFERENCES daily_sessions(id)
-    
 );
+
 CREATE INDEX session_index
 ON measurements (session_id);
 CREATE INDEX measured_index
