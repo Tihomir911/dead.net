@@ -73,3 +73,5 @@ CREATE TABLE schema_migrations (
     data_migrations TEXT NOT NULL,
     UNIQUE (version_migrations)
 );
+
+-- тест вай фая мбшка сделать
