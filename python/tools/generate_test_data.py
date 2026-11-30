@@ -12,15 +12,27 @@ today = datetime.now(timezone.utc)
 
 for i in range(100):
     interval = timedelta(minutes = i)
+    measurement_interval = ( today - interval)
+    measured_at = (measurement_interval).isoformat (timespec= "seconds")
+    session_date = measurement_interval.date()
+
+    cursor.execute("SELECT id FROM daily_sessions WHERE session_date = ? ", (session_date.isoformat(),))
     
-    measured_at = (today - interval).isoformat (timespec= "seconds")
+    result = cursor.fetchone()
+
+    if result is None:
+        cursor.execute("INSERT INTO daily_sessions (session_date) VALUES (?)" , (session_date.isoformat(),))
+        session_id = cursor.lastrowid
+    else:
+        session_id = result[0]
+    
     
     latitude = round(random.uniform(55.0 , 65.0) , 6)
     longitude = round(random.uniform(57.0 , 67.0) , 6)
     status = random.choice(['success' , 'no_connection' , 'test_error'])
     connection_type = random.choice(['4G' , 'WI-FI' , '5G'])
     
-    session_id = 1
+
     if status == 'no_connection' or status == 'test_error':
         download_mbps = None
         upload_mbps = None
@@ -43,6 +55,11 @@ for i in range(100):
 con.commit()
 cursor.execute("SELECT * FROM measurements")
 print(cursor.fetchall())
-print(measured_at)
 
+
+
+
+print(session_date)
+
+print(measured_at)
 con.close()
