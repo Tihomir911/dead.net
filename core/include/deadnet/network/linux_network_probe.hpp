@@ -10,8 +10,7 @@ class LinuxNetworkProbe final : public NetworkProbe {
 public:
     NetworkMeasurement measure() override;
 
-private:
-    ConnectionInfo getConnectionInfo() const;
+    [[nodiscard]] ConnectionInfo getConnectionInfo() const;
 };
 
 }
