@@ -1,28 +1,14 @@
-add_library(deadnet_core STATIC
-    src/common/version.cpp
-    src/network/network_quality.cpp
-    src/network/speed_test.cpp
-)
+add_library(deadnet_core STATIC src/common/version.cpp src/network/network_quality.cpp src/network/speed_test.cpp)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_sources(deadnet_core PRIVATE
-        src/network/linux_network_probe.cpp
-        src/network/linux_network_monitor.cpp
-    )
+    target_sources(deadnet_core PRIVATE src/network/linux_network_probe.cpp src/network/linux_network_monitor.cpp)
 endif()
 
 find_package(CURL REQUIRED)
 
-target_link_libraries(deadnet_core
-    PRIVATE
-        CURL::libcurl
-)
+target_link_libraries(deadnet_core PRIVATE CURL::libcurl)
 
-target_include_directories(deadnet_core
-    PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<INSTALL_INTERFACE:include>
-)
+target_include_directories(deadnet_core PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 
 deadnet_configure_project(deadnet_core)
 deadnet_enable_warnings(deadnet_core)
@@ -55,8 +41,5 @@ if(BUILD_TESTING)
     deadnet_configure_project(deadnet_network_quality_test)
     deadnet_enable_warnings(deadnet_network_quality_test)
 
-    add_test(
-        NAME deadnet.network_quality
-        COMMAND deadnet_network_quality_test
-    )
+    add_test(NAME deadnet.network_quality COMMAND deadnet_network_quality_test)
 endif()
