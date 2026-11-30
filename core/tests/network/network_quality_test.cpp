@@ -15,6 +15,10 @@ int main(){
 
     assert(evaluateNetworkQuality(measurement) == NetworkQuality::Excellent);
 
+    measurement.latencyMs = 120.0;
+
+    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Good);
+
     measurement.latencyMs = 300.0;
 
     assert(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
@@ -23,6 +27,23 @@ int main(){
 
     assert(evaluateNetworkQuality(measurement) == NetworkQuality::Poor);
 
+    measurement.latencyMs = 10.0;
+    measurement.packetLossPercent = 2.0;
+    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Good);
+
+    measurement.packetLossPercent = 5.0;
+    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
+    
+    measurement.packetLossPercent = 10.0;
+    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Poor);
+
+    measurement.packetLossPercent = 0.0;
+    measurement.jitterMs = 20.0;
+    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Good);
+
+    measurement.jitterMs = 50.0;
+    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
+    
     return 0;
 
 }
