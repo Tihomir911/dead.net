@@ -7,6 +7,7 @@ add_library(deadnet_core STATIC
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(deadnet_core PRIVATE
         src/network/linux_network_probe.cpp
+        src/network/linux_network_monitor.cpp
     )
 endif()
 
