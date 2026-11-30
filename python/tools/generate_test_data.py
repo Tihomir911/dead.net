@@ -8,20 +8,30 @@ con.execute("PRAGMA foreign_keys = ON")
 
 
 for i in range(100):
+    latitude = round(random.uniform(55.0 , 65.0) , 6)
+    longitude = round(random.uniform(57.0 , 67.0) , 6)
     status = random.choice(['success' , 'no_connection' , 'test_error'])
-    if status == 'no_connection':
+    connection_type = random.choice(['4G' , 'WI-Fi' , '5G'])
+    measured_at = '2026-11-30 15:30 UTC'
+    session_id = 1
+    if status == 'no_connection' or status == 'test_error':
         download_mbps = None
         upload_mbps = None
         ping_ms = None
         jitter_ms = None
         packet_loss_percent = None
-    if status == 'test_error':
-        download_mbps = None
-        upload_mbps = None
-        ping_ms = None
-        jitter_ms = None
-        packet_loss_percent = None
-    test = (round(random.uniform(55.0 , 90.0), 6), round(random.uniform(57.0 , 67.0) , 6) , round(random.uniform(1.0 , 50.0 ) , 2), round(random.uniform(10.0 , 20.0 ) , 2), random.randint(1 , 30) , random.randint(10 , 20) , round(random.uniform(10 , 50) , 2)  , random.choice(['4G' , 'WI-Fi' , '5G']) , '2026-11-30 15:30 UTC' , status , 1)
+    else:
+        download_mbps = round(random.uniform(1.0 , 50.0 ) , 2)
+        upload_mbps = round(random.uniform(10.0 , 20.0 ) , 2)
+        ping_ms = random.randint(1 , 30)
+        jitter_ms = random.randint(10 , 20)
+        packet_loss_percent  = round(random.uniform(10 , 50),2)
+       
+    
+   
+
+
+    test = (latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms ,  packet_loss_percent ,  connection_type , measured_at , status , session_id)
     cursor.execute("INSERT INTO measurements (latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status , session_id) VALUES (? , ? , ? , ? , ? , ? , ? , ? , ? , ? , ?)" , test)
     
 
