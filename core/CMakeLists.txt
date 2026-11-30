@@ -38,19 +38,24 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 if(BUILD_TESTING)
-    add_executable(deadnet_version_test
-        tests/common/version_test.cpp
-    )
+    add_executable(deadnet_version_test tests/common/version_test.cpp)
 
-    target_link_libraries(deadnet_version_test
-        PRIVATE deadnet_core
-    )
+    target_link_libraries(deadnet_version_test PRIVATE deadnet_core)
 
     deadnet_configure_project(deadnet_version_test)
     deadnet_enable_warnings(deadnet_version_test)
 
+    add_test(NAME deadnet.version COMMAND deadnet_version_test)
+
+        add_executable(deadnet_network_quality_test tests/network/network_quality_test.cpp)
+
+    target_link_libraries(deadnet_network_quality_test PRIVATE deadnet_core)
+
+    deadnet_configure_project(deadnet_network_quality_test)
+    deadnet_enable_warnings(deadnet_network_quality_test)
+
     add_test(
-        NAME deadnet.version
-        COMMAND deadnet_version_test
+        NAME deadnet.network_quality
+        COMMAND deadnet_network_quality_test
     )
 endif()
