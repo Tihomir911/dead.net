@@ -8,7 +8,7 @@ class NetworkMonitor {
 public:
     virtual ~NetworkMonitor() = default;
 
-    virtual NetworkSnapshot getSnapshot() const = 0;
+    virtual NetworkSnapshot getSnapshot() = 0;
 };
 
 }
