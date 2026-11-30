@@ -4,6 +4,11 @@ namespace deadnet::network {
 
 NetworkQuality evaluateNetworkQuality(
     const NetworkMeasurement& measurement) {
+
+    if  (measurement.latencyMs <= 0.0){
+        return  NetworkQuality::Unknown;
+    }
+
     if (measurement.packetLossPercent >= 10.0 || measurement.latencyMs >= 500.0) {
         return NetworkQuality::Poor;
     }
@@ -16,11 +21,7 @@ NetworkQuality evaluateNetworkQuality(
         return NetworkQuality::Good;
     }
 
-    if (measurement.latencyMs >= 0.0 && measurement.packetLossPercent >= 0.0) {
-        return NetworkQuality::Excellent;
-    }
-
-    return NetworkQuality::Unknown;
+    return NetworkQuality::Excellent;
 }
 
 }
