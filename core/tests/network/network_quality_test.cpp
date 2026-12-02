@@ -5,6 +5,7 @@
 using namespace deadnet::network;
 
 int main(){
+
     NetworkMeasurement measurement{};
 
     assert(evaluateNetworkQuality(measurement) == NetworkQuality::Unknown);
@@ -43,7 +44,14 @@ int main(){
 
     measurement.jitterMs = 50.0;
     assert(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
-    
+
+    NetworkMeasurement completePacketLoss{};
+
+    completePacketLoss.latencyMs = 0.0;
+    completePacketLoss.packetLossPercent = 100.0;
+
+    assert(evaluateNetworkQuality(completePacketLoss) == NetworkQuality::Poor);
+
     return 0;
 
 }
