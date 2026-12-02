@@ -31,29 +31,58 @@ print(f"с ошибками - {errors_measurements}")
 
 loading_speed = cursor.execute("SELECT AVG(download_mbps) FROM measurements")
 loading_speed = loading_speed.fetchone()[0]
-loading_speed = round(loading_speed , 2)
+
+if loading_speed is None:
+    print("нет данных")
+else:
+    loading_speed = round(loading_speed , 2)
+    print(f"средняя скорость загрузки - {loading_speed} Mbps")
+
 print("\n=== СРЕДНИЕ ЗНАЧЕНИЯ СОЕДИНЕНИЯ ===")
-print(f"средняя скорость загрузки - {loading_speed} Mbps")
 
 ping_measurements = cursor.execute("SELECT AVG(ping_ms) FROM measurements")
 ping_measurements = ping_measurements.fetchone()[0]
-ping_measurements = round(ping_measurements , 2)
-print(f"средний пинг - {ping_measurements} ms")
+
+if ping_measurements is None:
+    print("нет данных")
+else:
+    ping_measurements = round(ping_measurements , 2)
+    print(f"средний пинг - {ping_measurements} ms")
 
 upload_measurements = cursor.execute("SELECT AVG(upload_mbps) FROM measurements ")
 upload_measurements = upload_measurements.fetchone()[0]
-upload_measurements = round(upload_measurements , 2)
-print(f"средняя скорость отдачи - {upload_measurements} Mbps")
+
+if upload_measurements is None:
+    print("нет данных")
+else:
+    upload_measurements = round(upload_measurements , 2)
+    print(f"средняя скорость отдачи - {upload_measurements} Mbps")
 
 jitter_measurements = cursor.execute("SELECT AVG(jitter_ms) FROM measurements")
 jitter_measurements = jitter_measurements.fetchone()[0]
-jitter_measurements = round(jitter_measurements , 2)
-print(f"средний джиттер - {jitter_measurements} ms")
+
+if jitter_measurements is None:
+    print("нет данных")
+else:
+    jitter_measurements = round(jitter_measurements , 2)
+    print(f"средний джиттер - {jitter_measurements} ms")
 
 
 pack_loss_measurements = cursor.execute ("SELECT AVG(packet_loss_percent) FROM measurements")
 pack_loss_measurements = pack_loss_measurements.fetchone()[0]
-pack_loss_measurements = round(pack_loss_measurements , 2)
-print(f"средние потери пакетов - {pack_loss_measurements} %")
+
+if pack_loss_measurements is None:
+    print("нет данных")
+else:
+    pack_loss_measurements = round(pack_loss_measurements , 2)
+    print(f"средние потери пакетов - {pack_loss_measurements} %")
+
+print("\n=== СТАТИСТИКА ПО ДАТАМ ===")
+
+days_measurements = cursor.execute("SELECT session_date ,  COUNT(*) FROM measurements JOIN daily_sessions ON measurements.session_id = daily_sessions.id GROUP BY session_date")
+days_measurements = days_measurements.fetchall()
+for i in days_measurements:
+    print(f"{i[0]} - {i[1]} измерений")
+
 
 con.close()
