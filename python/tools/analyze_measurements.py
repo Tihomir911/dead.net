@@ -28,7 +28,7 @@ errors_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE s
 errors_measurements = errors_measurements.fetchone()[0]
 print(f"с ошибками - {errors_measurements}")
 
-
+print("\n=== СРЕДНИЕ ЗНАЧЕНИЯ СОЕДИНЕНИЯ ===")
 loading_speed = cursor.execute("SELECT AVG(download_mbps) FROM measurements")
 loading_speed = loading_speed.fetchone()[0]
 
@@ -38,7 +38,7 @@ else:
     loading_speed = round(loading_speed , 2)
     print(f"средняя скорость загрузки - {loading_speed} Mbps")
 
-print("\n=== СРЕДНИЕ ЗНАЧЕНИЯ СОЕДИНЕНИЯ ===")
+
 
 ping_measurements = cursor.execute("SELECT AVG(ping_ms) FROM measurements")
 ping_measurements = ping_measurements.fetchone()[0]
@@ -79,18 +79,23 @@ else:
 
 print("\n=== СТАТИСТИКА ПО ДАТАМ ===")
 
-days_measurements = cursor.execute("SELECT session_date , AVG (download_mbps) , COUNT(*) FROM measurements JOIN daily_sessions ON measurements.session_id = daily_sessions.id GROUP BY session_date")
+days_measurements = cursor.execute("SELECT session_date , AVG (download_mbps) , AVG(upload_mbps), COUNT(*) FROM measurements JOIN daily_sessions ON measurements.session_id = daily_sessions.id GROUP BY session_date")
 
 days_measurements = days_measurements.fetchall()
 
 
 for i in days_measurements:
+    print(f"{i[0]} - {i[3]} измерений")
     if i[1] is None:
         print("нет данных")
-        print(f"{i[0]} - {i[2]} измерений")
+        
+    elif i[2] is None:
+        print("нет данных")
+       
+    
     else:
         avg_download_speeed = round(i[1], 2)
-        print(f"{i[0]} - {i[2]} измерений\nсредняя скорость соединения - {avg_download_speeed} Mbps")
-
+        avg_upload_speed = round(i[2] , 2 )
+        print(f"средняя скорость соединения - {avg_download_speeed} Mbps\nсредняя скорость отдачи - {avg_upload_speed}Mbps")
 
 con.close()
