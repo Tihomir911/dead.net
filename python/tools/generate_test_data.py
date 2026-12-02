@@ -3,7 +3,7 @@ import random
 from datetime import datetime , timezone , timedelta
 
 
-con = sqlite3.connect("test_deadnet_for_python.db")
+con = sqlite3.connect("test_deadnet_clean.db")
 
 cursor = con.cursor()
 con.execute("PRAGMA foreign_keys = ON")
@@ -17,7 +17,7 @@ for i in range(100):
     session_date = measurement_interval.date()
 
     cursor.execute("SELECT id FROM daily_sessions WHERE session_date = ? ", (session_date.isoformat(),))
-    
+
     result = cursor.fetchone()
 
     if result is None:
@@ -44,7 +44,7 @@ for i in range(100):
         upload_mbps = round(random.uniform(10.0 , 20.0 ) , 2)
         ping_ms = random.randint(1 , 30)
         jitter_ms = random.randint(10 , 20)
-        packet_loss_percent  = round(random.uniform(10 , 15),2)
+        packet_loss_percent  = round(random.uniform(0 , 5),2)
        
     
     test = (latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms ,  packet_loss_percent ,  connection_type , measured_at , status , session_id)

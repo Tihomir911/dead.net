@@ -1,0 +1,59 @@
+import sqlite3
+
+print("DEAD.NET ANALYSIS")
+con = sqlite3.connect("test_deadnet_clean.db")
+
+cursor = con.cursor()
+
+
+measurements_total = cursor.execute("SELECT COUNT (*) FROM measurements")
+measurements_total = measurements_total.fetchone()[0]
+
+print("==== ИЗМЕРЕНИЯ ====")
+print(f"всего измерений - {measurements_total}")
+
+succes_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE status =  'success'")
+succes_measurements = succes_measurements.fetchone()[0]
+print(f"успешные измерения - {succes_measurements}")
+
+
+
+no_connection_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE status = 'no_connection'")
+no_connection_measurements = no_connection_measurements.fetchone()[0]
+print("\n==== СОЕДИНЕНИЯ ====")
+print(f"без соединения - {no_connection_measurements}")
+
+
+errors_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE status = 'test_error'")
+errors_measurements = errors_measurements.fetchone()[0]
+print(f"с ошибками - {errors_measurements}")
+
+
+loading_speed = cursor.execute("SELECT AVG(download_mbps) FROM measurements")
+loading_speed = loading_speed.fetchone()[0]
+loading_speed = round(loading_speed , 2)
+print("\n=== СРЕДНИЕ ЗНАЧЕНИЯ СОЕДИНЕНИЯ ===")
+print(f"средняя скорость загрузки - {loading_speed} Mbps")
+
+ping_measurements = cursor.execute("SELECT AVG(ping_ms) FROM measurements")
+ping_measurements = ping_measurements.fetchone()[0]
+ping_measurements = round(ping_measurements , 2)
+print(f"средний пинг - {ping_measurements} ms")
+
+upload_measurements = cursor.execute("SELECT AVG(upload_mbps) FROM measurements ")
+upload_measurements = upload_measurements.fetchone()[0]
+upload_measurements = round(upload_measurements , 2)
+print(f"средняя скорость отдачи - {upload_measurements} Mbps")
+
+jitter_measurements = cursor.execute("SELECT AVG(jitter_ms) FROM measurements")
+jitter_measurements = jitter_measurements.fetchone()[0]
+jitter_measurements = round(jitter_measurements , 2)
+print(f"средний джиттер - {jitter_measurements} ms")
+
+
+pack_loss_measurements = cursor.execute ("SELECT AVG(packet_loss_percent) FROM measurements")
+pack_loss_measurements = pack_loss_measurements.fetchone()[0]
+pack_loss_measurements = round(pack_loss_measurements , 2)
+print(f"средние потери пакетов - {pack_loss_measurements} %")
+
+con.close()
