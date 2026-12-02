@@ -79,10 +79,18 @@ else:
 
 print("\n=== СТАТИСТИКА ПО ДАТАМ ===")
 
-days_measurements = cursor.execute("SELECT session_date ,  COUNT(*) FROM measurements JOIN daily_sessions ON measurements.session_id = daily_sessions.id GROUP BY session_date")
+days_measurements = cursor.execute("SELECT session_date , AVG (download_mbps) , COUNT(*) FROM measurements JOIN daily_sessions ON measurements.session_id = daily_sessions.id GROUP BY session_date")
+
 days_measurements = days_measurements.fetchall()
+
+
 for i in days_measurements:
-    print(f"{i[0]} - {i[1]} измерений")
+    if i[1] is None:
+        print("нет данных")
+        print(f"{i[0]} - {i[2]} измерений")
+    else:
+        avg_download_speeed = round(i[1], 2)
+        print(f"{i[0]} - {i[2]} измерений\nсредняя скорость соединения - {avg_download_speeed} Mbps")
 
 
 con.close()
