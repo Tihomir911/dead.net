@@ -51,4 +51,6 @@ if(BUILD_TESTING)
     deadnet_configure_project(deadnet_speed_test_test)
     deadnet_enable_warnings(deadnet_speed_test_test)
 
+    add_test(NAME deadnet.speed_test COMMAND deadnet_speed_test_test)
+
 endif()
