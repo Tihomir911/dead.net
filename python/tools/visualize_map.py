@@ -12,27 +12,59 @@ map = folium.Map(location=[60.0 , 62.0], zoom_start=5)
 
 cursor = con.cursor()
 
-table_measurements = cursor.execute("SELECT latitude , longitude , status FROM measurements")
+table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements")
 table_measurements = table_measurements.fetchall()
 
 
 for i in table_measurements:
-    for_folium = (i[0] , i[1])
-    marker_color = i[2]
+    for_folium = (i[0] , i[1] )
+    marker_color = i[9] 
     
-    
-    
+
     if marker_color == "success":
         marker_color =  "green"
     elif marker_color == "no_connection":
         marker_color = "red"
     elif marker_color == "test_error":
         marker_color = "orange"
-       
+
+    status = i[9]
+    download = i[2]
+    upload = i[3]
+    ping = i[4]
+    jitter = i[5]
+    packet_loss = i[6]
+    
+
+   
+    if download is None:
+        download = "нет данных скорости загрузки"
+    else:
+        download = f"{download}Mbps"
+    if upload is None:
+        upload = "нет данных о скорости отдачи"
+    else:
+        upload = f"{upload}Mbps"
+    if ping is None:
+        ping = "нет данных о задержки соединения"
+    else:
+        ping = f"{ping}ms"
+    if jitter is None:
+        jitter = "нет данных о колебании задержки"
+    else:
+       jitter = f"{jitter}ms"
+    if packet_loss is None:
+        packet_loss = "нет данных о потери пакетов"
+    else:
+        packet_loss = f"{packet_loss}%"
+
+    
+    dot_for_map = folium.Popup(f"status - {status}<br>download - {download}<br>upload - {upload}<br>ping - {ping}<br>jitter - {jitter}<br>packet_loss - {packet_loss}", max_width=400)
     marker_icon = folium.Icon(color=marker_color)
-    folium.Marker(location=for_folium , icon=marker_icon).add_to(map)
-    print("=== измерение ===")
-    print(f"широта - {i[0]}\nдолгота - {i[1]}\nстатус - {i[2]}")
+    folium.Marker(location=for_folium , icon=marker_icon , popup=dot_for_map).add_to(map)
+   
+    print("\n=== измерение ===")
+    print(f"широта - {i[0]}\nдолгота - {i[1]}\nстатус - {status}\nскорость загрузки - {download}\n скорость отдачи {upload}\nзадержка {ping}\nколебание задержки - {jitter}\nпотеря пакетов {packet_loss}\nтип соединения {i[7]}\nдата и время измерения - {i[8]}")
 
 map.save("/mnt/hdd500/Projects/dead.net/python/tools/deadnetTEST_map_3000_demon.html")
 con.close()
