@@ -8,8 +8,6 @@ map = folium.Map(location=[60.0 , 62.0], zoom_start=5)
 
 
 
-
-
 cursor = con.cursor()
 
 table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements")
@@ -34,6 +32,8 @@ for i in table_measurements:
     ping = i[4]
     jitter = i[5]
     packet_loss = i[6]
+    connection = i[7]
+    date = i[8]
     
 
    
@@ -57,14 +57,21 @@ for i in table_measurements:
         packet_loss = "нет данных о потери пакетов"
     else:
         packet_loss = f"{packet_loss}%"
-
+    if connection is None:
+        connection = "нет данных о типе соединения"
+    else:
+        connection = f"{connection}"
+    if date is None:
+        date = "нет данных о дате"
+    else:
+        date = f"{date}"
     
-    dot_for_map = folium.Popup(f"status - {status}<br>download - {download}<br>upload - {upload}<br>ping - {ping}<br>jitter - {jitter}<br>packet_loss - {packet_loss}", max_width=400)
+    dot_for_map = folium.Popup(f"status - {status}<br>download - {download}<br>upload - {upload}<br>ping - {ping}<br>jitter - {jitter}<br>packet_loss - {packet_loss}<br> connection_type - {connection}<br> date - {date}", max_width=400)
     marker_icon = folium.Icon(color=marker_color)
     folium.Marker(location=for_folium , icon=marker_icon , popup=dot_for_map).add_to(map)
    
     print("\n=== измерение ===")
-    print(f"широта - {i[0]}\nдолгота - {i[1]}\nстатус - {status}\nскорость загрузки - {download}\n скорость отдачи {upload}\nзадержка {ping}\nколебание задержки - {jitter}\nпотеря пакетов {packet_loss}\nтип соединения {i[7]}\nдата и время измерения - {i[8]}")
+    print(f"широта - {i[0]}\nдолгота - {i[1]}\nстатус - {status}\nскорость загрузки - {download}\n скорость отдачи {upload}\nзадержка {ping}\nколебание задержки - {jitter}\nпотеря пакетов {packet_loss}\nтип соединения {connection}\nдата и время измерения - {date}")
 
 map.save("/mnt/hdd500/Projects/dead.net/python/tools/deadnetTEST_map_3000_demon.html")
 con.close()
