@@ -1,9 +1,21 @@
+
 #include "deadnet/network/speed_test.hpp"
 #include "mock_network_probe.hpp"
 
-#include <cassert>
+#include <cstdlib>
+#include <iostream>
 
 using namespace deadnet::network;
+
+#define CHECK(condition)                                      \
+    do {                                                      \
+        if (!(condition)) {                                   \
+            std::cerr << "Test failed: " #condition           \
+                      << "\nFile: " << __FILE__               \
+                      << "\nLine: " << __LINE__ << '\n';       \
+            return EXIT_FAILURE;                              \
+        }                                                     \
+    } while (false)
 
 int main() {
 
@@ -17,39 +29,36 @@ int main() {
 
     const SpeedTestResult emptyServerResult = speedTest.run(config);
 
-    assert(!emptyServerResult.success);
+    CHECK(!emptyServerResult.success);
 
-    assert(emptyServerResult.error == "No speed-test servers configured");
+    CHECK(emptyServerResult.error == "No speed-test servers configured");
 
-        config = SpeedTestConfig{};
-
+    config = SpeedTestConfig{};
     config.downloadBytes = 0;
 
     const SpeedTestResult invalidDownloadResult = speedTest.run(config);
 
-    assert(!invalidDownloadResult.success);
+    CHECK(!invalidDownloadResult.success);
 
-    assert(invalidDownloadResult.error == "Invalid transfer size");
+    CHECK(invalidDownloadResult.error == "Invalid transfer size");
 
-        config = SpeedTestConfig{};
-
+    config = SpeedTestConfig{};
     config.uploadBytes = 0;
 
     const SpeedTestResult invalidUploadResult = speedTest.run(config);
 
-    assert(!invalidUploadResult.success);
+    CHECK(!invalidUploadResult.success);
 
-    assert(invalidUploadResult.error == "Invalid transfer size");
+    CHECK(invalidUploadResult.error == "Invalid transfer size");
 
-        config = SpeedTestConfig{};
-
+    config = SpeedTestConfig{};
     config.timeoutSeconds = 0;
 
     const SpeedTestResult invalidTimeoutResult = speedTest.run(config);
 
-    assert(!invalidTimeoutResult.success);
+    CHECK(!invalidTimeoutResult.success);
 
-    assert(invalidTimeoutResult.error == "Invalid timeout configuration");
+    CHECK(invalidTimeoutResult.error == "Invalid timeout configuration");
 
-    return 0;
+    return EXIT_SUCCESS;
 }
