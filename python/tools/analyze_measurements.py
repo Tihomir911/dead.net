@@ -56,7 +56,7 @@ if upload_measurements is None:
     print("нет данных")
 else:
     upload_measurements = round(upload_measurements , 2)
-    print(f"средняя скорость отдачи - {upload_measurements} Mbps")
+    print(f"\nсредняя скорость отдачи - {upload_measurements} Mbps")
 
 jitter_measurements = cursor.execute("SELECT AVG(jitter_ms) FROM measurements")
 jitter_measurements = jitter_measurements.fetchone()[0]
@@ -79,23 +79,26 @@ else:
 
 print("\n=== СТАТИСТИКА ПО ДАТАМ ===")
 
-days_measurements = cursor.execute("SELECT session_date , AVG (download_mbps) , AVG(upload_mbps), COUNT(*) FROM measurements JOIN daily_sessions ON measurements.session_id = daily_sessions.id GROUP BY session_date")
+days_measurements = cursor.execute("SELECT session_date , AVG (download_mbps) , AVG(upload_mbps), SUM (CASE WHEN status = 'no_connection' THEN 1 ELSE 0 END) , COUNT(*) FROM measurements JOIN daily_sessions ON measurements.session_id = daily_sessions.id GROUP BY session_date")
 
 days_measurements = days_measurements.fetchall()
 
 
 for i in days_measurements:
-    print(f"{i[0]} - {i[3]} измерений")
+    print(f"\n{i[0]} - {i[4]} измерений")
+    print(f"без соединения- {i[3]} измерений")
     if i[1] is None:
         print("нет данных")
         
     elif i[2] is None:
         print("нет данных")
+
        
     
     else:
         avg_download_speeed = round(i[1], 2)
         avg_upload_speed = round(i[2] , 2 )
+        
         print(f"средняя скорость соединения - {avg_download_speeed} Mbps\nсредняя скорость отдачи - {avg_upload_speed}Mbps")
 
 con.close()
