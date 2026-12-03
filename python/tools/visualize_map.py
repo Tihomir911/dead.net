@@ -34,5 +34,5 @@ for i in table_measurements:
     print("=== измерение ===")
     print(f"широта - {i[0]}\nдолгота - {i[1]}\nстатус - {i[2]}")
 
-map.save("deadnetTEST_map.html")
+map.save("/mnt/hdd500/Projects/dead.net/python/tools/deadnetTEST_map_3000_demon.html")
 con.close()
