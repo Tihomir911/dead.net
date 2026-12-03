@@ -1,4 +1,4 @@
-add_library(deadnet_core STATIC src/common/version.cpp src/network/network_quality.cpp src/network/speed_test.cpp)
+add_library(deadnet_core STATIC src/common/version.cpp src/network/network_quality.cpp src/network/speed_test.cpp src/geography/geographic_coordinate.cpp)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(deadnet_core PRIVATE src/network/linux_network_probe.cpp src/network/linux_network_monitor.cpp)
