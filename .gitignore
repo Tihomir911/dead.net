@@ -9,7 +9,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
-
+/python/tools/deadnetTEST_map_3000_demon.html
 *.db
 *.sqlite
 *.sqlite3
