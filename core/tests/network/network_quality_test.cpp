@@ -1,57 +1,73 @@
+
 #include "deadnet/network/network_quality.hpp"
 
-#include <cassert>
+#include <cstdlib>
+#include <iostream>
 
 using namespace deadnet::network;
 
-int main(){
+#define CHECK(condition)                                      \
+    do {                                                      \
+        if (!(condition)) {                                   \
+            std::cerr << "Test failed: " #condition           \
+                      << "\nFile: " << __FILE__               \
+                      << "\nLine: " << __LINE__ << '\n';       \
+            return EXIT_FAILURE;                              \
+        }                                                     \
+    } while (false)
+
+int main() {
 
     NetworkMeasurement measurement{};
 
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Unknown);
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Unknown);
 
     measurement.latencyMs = 10.0;
     measurement.packetLossPercent = 0.0;
     measurement.jitterMs = 2.0;
 
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Excellent);
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Excellent);
 
     measurement.latencyMs = 120.0;
 
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Good);
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Good);
 
     measurement.latencyMs = 300.0;
 
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
 
     measurement.latencyMs = 600.0;
 
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Poor);
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Poor);
 
     measurement.latencyMs = 10.0;
     measurement.packetLossPercent = 2.0;
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Good);
+
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Good);
 
     measurement.packetLossPercent = 5.0;
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
-    
+
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
+
     measurement.packetLossPercent = 10.0;
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Poor);
+
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Poor);
 
     measurement.packetLossPercent = 0.0;
     measurement.jitterMs = 20.0;
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Good);
+
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Good);
 
     measurement.jitterMs = 50.0;
-    assert(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
+
+    CHECK(evaluateNetworkQuality(measurement) == NetworkQuality::Fair);
 
     NetworkMeasurement completePacketLoss{};
 
     completePacketLoss.latencyMs = 0.0;
     completePacketLoss.packetLossPercent = 100.0;
 
-    assert(evaluateNetworkQuality(completePacketLoss) == NetworkQuality::Poor);
+    CHECK(evaluateNetworkQuality(completePacketLoss) == NetworkQuality::Poor);
 
-    return 0;
-
+    return EXIT_SUCCESS;
 }
