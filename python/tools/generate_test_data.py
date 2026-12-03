@@ -10,7 +10,7 @@ con.execute("PRAGMA foreign_keys = ON")
 today = datetime.now(timezone.utc)
 
 
-for i in range(100):
+for i in range(10000):
     interval = timedelta(minutes = i)
     measurement_interval = ( today - interval)
     measured_at = (measurement_interval).isoformat (timespec= "seconds")
