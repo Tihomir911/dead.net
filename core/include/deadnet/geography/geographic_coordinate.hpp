@@ -6,6 +6,7 @@
 namespace deadnet::geography {
 
 class GeographicCoordinate {
+    
 public:
     static constexpr double MIN_LATITUDE = -90.0;
     static constexpr double MAX_LATITUDE = 90.0;
@@ -15,12 +16,7 @@ public:
 
     constexpr GeographicCoordinate() noexcept = default;
 
-    constexpr GeographicCoordinate(
-        double latitude,
-        double longitude
-    ) noexcept
-        : latitude_(latitude),
-          longitude_(longitude) {}
+    constexpr GeographicCoordinate(double latitude, double longitude) noexcept : latitude_(latitude), longitude_(longitude) {}
 
     [[nodiscard]] double latitude() const noexcept;
     [[nodiscard]] double longitude() const noexcept;
@@ -35,9 +31,7 @@ public:
     [[nodiscard]] static std::optional<GeographicCoordinate>
     fromDegrees(double latitude, double longitude) noexcept;
 
-    [[nodiscard]] bool operator==(
-        const GeographicCoordinate& other
-    ) const noexcept = default;
+    [[nodiscard]] bool operator==( const GeographicCoordinate& other) const noexcept = default;
 
 private:
     double latitude_{0.0};
