@@ -197,10 +197,12 @@ namespace {
         const double angle = std::acos(dotProduct);
         const double sinAngle = std::sin(angle);
 
-        if (std::abs(sinAngle) < EPSILON) {
-    
+        if (angle < EPSILON) {
+            return first;
+        }
+
+        if (std::abs(PI - angle) < EPSILON) {
             return std::nullopt;
-    
         }
 
         const double weightA = std::sin((1.0 - fraction) * angle) / sinAngle;
