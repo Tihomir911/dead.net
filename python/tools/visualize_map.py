@@ -7,11 +7,14 @@ con = sqlite3.connect("test_deadnet_clean.db")
 map = folium.Map(location=[60.0 , 62.0], zoom_start=5)
 
 
-
+all_lat = []
+all_lon = []
 cursor = con.cursor()
 
 table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements")
 table_measurements = table_measurements.fetchall()
+
+
 
 
 for i in table_measurements:
@@ -26,6 +29,8 @@ for i in table_measurements:
     elif marker_color == "test_error":
         marker_color = "orange"
 
+    latitude = i[0]
+    longitude = i[1]
     status = i[9]
     download = i[2]
     upload = i[3]
@@ -36,7 +41,6 @@ for i in table_measurements:
     date = i[8]
     
 
-   
     if download is None:
         download = "нет данных скорости загрузки"
     else:
@@ -65,13 +69,22 @@ for i in table_measurements:
         date = "нет данных о дате"
     else:
         date = f"{date}"
-    
+
+    all_lat.append(latitude)
+    all_lon.append(longitude)
     dot_for_map = folium.Popup(f"status - {status}<br>download - {download}<br>upload - {upload}<br>ping - {ping}<br>jitter - {jitter}<br>packet_loss - {packet_loss}<br> connection_type - {connection}<br> date - {date}", max_width=400)
     marker_icon = folium.Icon(color=marker_color)
     folium.Marker(location=for_folium , icon=marker_icon , popup=dot_for_map).add_to(map)
    
     print("\n=== измерение ===")
-    print(f"широта - {i[0]}\nдолгота - {i[1]}\nстатус - {status}\nскорость загрузки - {download}\n скорость отдачи {upload}\nзадержка {ping}\nколебание задержки - {jitter}\nпотеря пакетов {packet_loss}\nтип соединения {connection}\nдата и время измерения - {date}")
+    print(f"широта - {latitude}\nдолгота - {longitude}\nстатус - {status}\nскорость загрузки - {download}\n скорость отдачи {upload}\nзадержка {ping}\nколебание задержки - {jitter}\nпотеря пакетов {packet_loss}\nтип соединения {connection}\nдата и время измерения - {date}")
+min_lat = min(all_lat)
+max_lat = max(all_lat)
 
+min_lon = min(all_lon)
+max_lon = max(all_lon)
+
+all_coordinates = [[min_lat,min_lon] , [max_lat,max_lon]]
+map.fit_bounds(all_coordinates)
 map.save("/mnt/hdd500/Projects/dead.net/python/tools/deadnetTEST_map_3000_demon.html")
 con.close()
