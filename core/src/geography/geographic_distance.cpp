@@ -17,13 +17,11 @@ namespace {
     [[nodiscard]] double toRadians(double degrees) noexcept {
         
         return degrees * DEGREES_TO_RADIANS;
-    
     }
 
     [[nodiscard]] double toDegrees(double radians) noexcept {
 
         return radians * RADIANS_TO_DEGREES;
-
     }
 
     [[nodiscard]] double normalizeBearing(double degrees) noexcept {
@@ -32,7 +30,6 @@ namespace {
         if (result < 0.0) {
         
             result += 360.0;
-        
         }
 
         return result;
@@ -44,7 +41,6 @@ namespace {
         if (result < 0.0) {
             
             result += 360.0;
-        
         }
 
         return result - 180.0;
@@ -73,7 +69,6 @@ namespace {
     bool GeographicDistance::isValidPair(const GeographicCoordinate& first, const GeographicCoordinate& second) noexcept {
         
         return first.isValid() && second.isValid();
-    
     }
 
     std::optional<double> GeographicDistance::distanceMeters(const GeographicCoordinate& first, const GeographicCoordinate& second) noexcept {
@@ -81,7 +76,6 @@ namespace {
         if (!isValidPair(first, second)) {
             
             return std::nullopt;
-    
         }
 
         const double latitude1 = toRadians(first.latitude());
@@ -109,7 +103,6 @@ namespace {
             if (!distance) {
         
                 return std::nullopt;
-    
             }
 
         return *distance / 1000.0;
@@ -120,7 +113,6 @@ namespace {
         if (!isValidPair(first, second)) {
     
             return std::nullopt;
-    
         }
 
         const double latitude1 = toRadians(first.latitude());
@@ -135,7 +127,6 @@ namespace {
         if (std::abs(x) < EPSILON && std::abs(y) < EPSILON) {
         
             return std::nullopt;
-        
         }
 
         const double bearing = toDegrees(std::atan2(y, x));
@@ -164,7 +155,6 @@ namespace {
         if (std::abs(x) < EPSILON && std::abs(y) < EPSILON) {
             
             return std::nullopt;
-    
         }
 
         const double bearing = toDegrees(std::atan2(y, x));
