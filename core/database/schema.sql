@@ -25,7 +25,7 @@ CREATE TABLE measurements (
     CHECK (packet_loss_percent >= 0 AND packet_loss_percent <= 100 ),
     CHECK (latitude >= -90 AND latitude <= 90),
     CHECK (longitude >= -180 AND longitude <= 180),
-    CHECK (connection_type = 'Ethernet' OR connection_type = 'WiFi' OR connection_type = 'Cellular' OR connection_type = 'Unknown')
+    CHECK (connection_type = 'Ethernet' OR connection_type = 'WiFi' OR connection_type = 'Cellular' OR connection_type = 'Unknown'),
     FOREIGN KEY(session_id) REFERENCES daily_sessions(id)
 );
 
