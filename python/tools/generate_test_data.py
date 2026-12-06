@@ -27,8 +27,8 @@ for i in range(100):
         session_id = result[0]
     
     
-    latitude = round(random.uniform(55.0 , 65.0) , 6)
-    longitude = round(random.uniform(57.0 , 67.0) , 6)
+    latitude = round(random.uniform(45.02 , 45.06) , 6)
+    longitude = round(random.uniform(38.96 , 39.00) , 6)
     status = random.choice(['success' , 'error'])
     connection_type = random.choice(['Ethernet' , 'WiFi' , 'Cellular', 'Unknown'])
     
