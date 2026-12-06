@@ -156,6 +156,56 @@ Potential future technologies:
 
 Both applications use the same C++ core while retaining their own native interfaces and platform-specific integrations.
 
+## From Measurement to Map
+
+The key idea behind dead.net is to turn individual network tests into a useful record of connectivity over time.
+
+```mermaid
+flowchart LR
+    A["Network Test"] --> B["Location + Timestamp"]
+    B --> C["Validation"]
+    C --> D[("SQLite")]
+    D --> E["Interactive Map"]
+```
+
+A measurement combines network performance data with its location, timestamp, connection type and test status. This makes it possible to compare results collected in the same area at different times.
+
+The presence of a failed measurement does not necessarily indicate a permanent dead zone. Repeated observations provide more meaningful evidence, while unavailable metrics remain missing rather than being treated as zero.
+
+## Data Model
+
+The local database is organized around individual measurements and their relationship to daily sessions.
+
+| Table | Purpose |
+|---|---|
+| `measurements` | Individual network test results and geographic coordinates |
+| `daily_sessions` | Grouping measurements by date |
+| `dead_zones` | Records linked to measurements associated with connectivity problems |
+| `map_aggregates` | Historical geographic summaries and measurement counts |
+| `settings` | Monitoring preferences and measurement intervals |
+| `schema_migrations` | Database schema version tracking |
+
+Keeping the measurement history separate from aggregated data allows the project to preserve recent detail while building a compact long-term view of connectivity.
+
+## Development & Testing
+
+The repository includes a Python-based development workflow for experimenting with geographic network data before integrating the same concepts into the mobile applications.
+
+- [Test Data Generator](python/tools/generate_test_data.py) — Creates synthetic network measurements in a local SQLite database.
+- [Map Visualization](python/tools/visualize_map.py) — Reads stored measurements and displays interactive, clustered markers using Folium.
+- [Database Schema](core/database/schema.sql) — Defines the structure and constraints of the local database.
+
+The Python map is a development prototype, not the final mobile interface. It provides a way to inspect individual measurements, validate the database structure and experiment with how network data is presented on a map.
+
+## Development Principles
+
+- **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
+- **Modularity** — Separate measurement logic, storage and presentation.
+- **Privacy by design** — Keep location and measurement history on the device in the initial release.
+- **Resource awareness** — Balance monitoring frequency with battery use, mobile data consumption and platform restrictions.
+
+dead.net is built around a simple idea: a single speed test tells you how your connection behaves at one moment. A map of repeated measurements can help explain how it behaves across places and over time.
+
 ## Project Status
 
 **Currently in development.**
