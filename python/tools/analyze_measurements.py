@@ -39,7 +39,6 @@ else:
     print(f"средняя скорость загрузки - {loading_speed} Mbps")
 
 
-
 ping_measurements = cursor.execute("SELECT AVG(ping_ms) FROM measurements")
 ping_measurements = ping_measurements.fetchone()[0]
 

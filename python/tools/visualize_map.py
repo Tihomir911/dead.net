@@ -4,6 +4,7 @@ from folium.plugins import MarkerCluster
 
 
 
+    
 con = sqlite3.connect("test_deadnet_clean.db")
 map = folium.Map(location=[60.0 , 62.0], zoom_start=5)
 cluster = MarkerCluster().add_to(map)
@@ -12,7 +13,29 @@ all_lat = []
 all_lon = []
 cursor = con.cursor()
 
-table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements")
+
+
+def choices():
+    
+    while True:
+        
+        choice = input(f"выбери какие точки хочешь посмотреть:\n1. All\n2. Success\n3. Error\nваш выбор - ")
+
+        if choice in ["1" , "2" , "3"]:
+            return choice
+        else:
+            print("вы ввели не те данные")
+
+
+choice = choices()
+if choice == "1":
+    table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements")
+if choice == "2":
+    table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ?" , ("success",))
+if choice == "3":
+    table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ? " , ("error",))   
+
+
 table_measurements = table_measurements.fetchall()
 
 
@@ -78,6 +101,7 @@ for i in table_measurements:
    
     print("\n=== измерение ===")
     print(f"широта - {latitude}\nдолгота - {longitude}\nстатус - {status}\nскорость загрузки - {download}\n скорость отдачи {upload}\nзадержка {ping}\nколебание задержки - {jitter}\nпотеря пакетов {packet_loss}\nтип соединения {connection}\nдата и время измерения - {date}")
+
 min_lat = min(all_lat)
 max_lat = max(all_lat)
 
