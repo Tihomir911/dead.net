@@ -17,7 +17,7 @@ CREATE TABLE measurements (
     measured_at TEXT NOT NULL,
     status TEXT NOT NULL,
     session_id INTEGER NOT NULL,
-    CHECK (status = 'success' OR status = 'no_connection' OR  status = 'test_error'),
+    CHECK (status = 'success' OR  status = 'error'),
     CHECK (download_mbps >= 0),
     CHECK (upload_mbps >= 0),
     CHECK (jitter_ms >= 0),
@@ -25,6 +25,7 @@ CREATE TABLE measurements (
     CHECK (packet_loss_percent >= 0 AND packet_loss_percent <= 100 ),
     CHECK (latitude >= -90 AND latitude <= 90),
     CHECK (longitude >= -180 AND longitude <= 180),
+    CHECK (connection_type = 'Ethernet' OR connection_type = 'WiFi' OR connection_type = 'Cellular' OR connection_type = 'Unknown')
     FOREIGN KEY(session_id) REFERENCES daily_sessions(id)
 );
 
@@ -56,7 +57,7 @@ CREATE TABLE map_aggregates (
     measured_at TEXT,
     measurement_count INTEGER NOT NULL,
     CHECK (measurement_count > 0),
-    CHECK (connection_type = '4G' OR connection_type = 'WI-FI' OR connection_type = '5G')
+    CHECK (connection_type = 'Ethernet' OR connection_type = 'WiFi' OR connection_type = 'Cellular' OR connection_type = 'Unknown')
 );
 
 CREATE TABLE settings (
