@@ -29,11 +29,11 @@ for i in range(100):
     
     latitude = round(random.uniform(55.0 , 65.0) , 6)
     longitude = round(random.uniform(57.0 , 67.0) , 6)
-    status = random.choice(['success' , 'no_connection' , 'test_error'])
-    connection_type = random.choice(['4G' , 'WI-FI' , '5G'])
+    status = random.choice(['success' , 'error'])
+    connection_type = random.choice(['Ethernet' , 'WiFi' , 'Cellular', 'Unknown'])
     
 
-    if status == 'no_connection' or status == 'test_error':
+    if status == 'error':
         download_mbps = None
         upload_mbps = None
         ping_ms = None
