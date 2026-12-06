@@ -53,4 +53,13 @@ if(BUILD_TESTING)
 
     add_test(NAME deadnet.speed_test COMMAND deadnet_speed_test_test)
 
+    add_executable(deadnet_geographic_distance_test tests/geography/geographic_distance_test.cpp)
+
+    target_link_libraries(deadnet_geographic_distance_test PRIVATE deadnet_core)
+
+    deadnet_configure_project(deadnet_geographic_distance_test)
+    deadnet_enable_warnings(deadnet_geographic_distance_test)
+
+    add_test(NAME deadnet.geographic_distance COMMAND deadnet_geographic_distance_test)
+
 endif()
