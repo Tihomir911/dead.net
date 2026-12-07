@@ -5,10 +5,12 @@ from folium.plugins import MarkerCluster
 
 
     
-con = sqlite3.connect("test_deadnet_clean.db")
+con = sqlite3.connect("python/tools/test_deadnet_clean.db")
 map = folium.Map(location=[60.0 , 62.0], zoom_start=5)
-cluster = MarkerCluster().add_to(map)
-
+layer_success = folium.FeatureGroup(name = "success dot's").add_to(map)
+layer_error = folium.FeatureGroup(name = "error dot's").add_to(map)
+cluster_succes = MarkerCluster().add_to(layer_success)
+cluster_error = MarkerCluster().add_to(layer_error)
 all_lat = []
 all_lon = []
 cursor = con.cursor()
@@ -96,12 +98,18 @@ for i in table_measurements:
     all_lon.append(longitude)
     dot_for_map = folium.Popup(f"status - {status}<br>download - {download}<br>upload - {upload}<br>ping - {ping}<br>jitter - {jitter}<br>packet_loss - {packet_loss}<br> connection_type - {connection}<br> date - {date}", max_width=400)
     marker_icon = folium.Icon(color=marker_color)
-    folium.Marker(location=for_folium , icon=marker_icon , popup=dot_for_map ).add_to(cluster)
-    
-   
+
+    if status == "success":
+        folium.Marker(location=for_folium , icon=marker_icon , popup=dot_for_map ).add_to(cluster_succes)
+    if status == "error":
+        folium.Marker(location=for_folium , icon=marker_icon , popup=dot_for_map ).add_to(cluster_error)
     print("\n=== измерение ===")
     print(f"широта - {latitude}\nдолгота - {longitude}\nстатус - {status}\nскорость загрузки - {download}\n скорость отдачи {upload}\nзадержка {ping}\nколебание задержки - {jitter}\nпотеря пакетов {packet_loss}\nтип соединения {connection}\nдата и время измерения - {date}")
 
+
+folium.LayerControl().add_to(map)
+
+    
 min_lat = min(all_lat)
 max_lat = max(all_lat)
 
@@ -110,5 +118,6 @@ max_lon = max(all_lon)
 
 all_coordinates = [[min_lat,min_lon] , [max_lat,max_lon]]
 map.fit_bounds(all_coordinates)
+
 map.save("/mnt/hdd500/Projects/dead.net/python/tools/deadnetTEST_map_3000_demon.html")
 con.close()
