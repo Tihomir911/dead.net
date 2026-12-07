@@ -1,4 +1,4 @@
-add_library(deadnet_core STATIC src/common/version.cpp src/network/network_quality.cpp src/network/speed_test.cpp src/geography/geographic_coordinate.cpp src/geography/geographic_bounds.cpp src/geography/geographic_distance.cpp)
+add_library(deadnet_core STATIC src/common/version.cpp src/network/network_quality.cpp src/network/speed_test.cpp src/geography/geographic_coordinate.cpp src/geography/geographic_bounds.cpp src/geography/geographic_distance.cpp src/geography/geographic_route.cpp)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(deadnet_core PRIVATE src/network/linux_network_probe.cpp src/network/linux_network_monitor.cpp)
@@ -25,6 +25,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 if(BUILD_TESTING)
+
     add_executable(deadnet_version_test tests/common/version_test.cpp)
 
     target_link_libraries(deadnet_version_test PRIVATE deadnet_core)
@@ -34,13 +35,12 @@ if(BUILD_TESTING)
 
     add_test(NAME deadnet.version COMMAND deadnet_version_test)
 
-        add_executable(deadnet_network_quality_test tests/network/network_quality_test.cpp)
+    add_executable(deadnet_network_quality_test tests/network/network_quality_test.cpp)
 
     target_link_libraries(deadnet_network_quality_test PRIVATE deadnet_core)
 
     deadnet_configure_project(deadnet_network_quality_test)
     deadnet_enable_warnings(deadnet_network_quality_test)
-
     
     add_test(NAME deadnet.network_quality COMMAND deadnet_network_quality_test)
 
@@ -61,5 +61,14 @@ if(BUILD_TESTING)
     deadnet_enable_warnings(deadnet_geographic_distance_test)
 
     add_test(NAME deadnet.geographic_distance COMMAND deadnet_geographic_distance_test)
+
+    add_executable(deadnet_geographic_route_test tests/geography/geographic_route_test.cpp)
+
+    target_link_libraries(deadnet_geographic_route_test PRIVATE deadnet_core)
+
+    deadnet_configure_project(deadnet_geographic_route_test)
+    deadnet_enable_warnings(deadnet_geographic_route_test)
+
+    add_test(NAME deadnet.geographic_route COMMAND deadnet_geographic_route_test)
 
 endif()
