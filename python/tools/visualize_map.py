@@ -13,15 +13,17 @@ cluster_succes = MarkerCluster().add_to(layer_success)
 cluster_error = MarkerCluster().add_to(layer_error)
 all_lat = []
 all_lon = []
+
 cursor = con.cursor()
 
-
+table_measurements_date = cursor.execute("SELECT session_date FROM daily_sessions")
+table_measurements_date = table_measurements_date.fetchall()
 
 def choices():
     
     while True:
         
-        choice = input(f"выбери какие точки хочешь посмотреть:\n1. All\n2. Success\n3. Error\nваш выбор - ")
+        choice = input("выбери какие точки хочешь посмотреть:\n1. All\n2. Success\n3. Error\nваш выбор - ")
 
         if choice in ["1" , "2" , "3"]:
             return choice
@@ -37,12 +39,7 @@ if choice == "2":
 if choice == "3":
     table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ? " , ("error",))   
 
-
-table_measurements = table_measurements.fetchall()
-
-
-
-
+     
 for i in table_measurements:
     for_folium = (i[0] , i[1] )
     marker_color = i[9] 
@@ -103,19 +100,20 @@ for i in table_measurements:
         folium.Marker(location=for_folium , icon=marker_icon , popup=dot_for_map ).add_to(cluster_succes)
     if status == "error":
         folium.Marker(location=for_folium , icon=marker_icon , popup=dot_for_map ).add_to(cluster_error)
+
+    
     print("\n=== измерение ===")
     print(f"широта - {latitude}\nдолгота - {longitude}\nстатус - {status}\nскорость загрузки - {download}\n скорость отдачи {upload}\nзадержка {ping}\nколебание задержки - {jitter}\nпотеря пакетов {packet_loss}\nтип соединения {connection}\nдата и время измерения - {date}")
 
 
 folium.LayerControl().add_to(map)
 
-    
 min_lat = min(all_lat)
 max_lat = max(all_lat)
 
 min_lon = min(all_lon)
 max_lon = max(all_lon)
-
+ 
 all_coordinates = [[min_lat,min_lon] , [max_lat,max_lon]]
 map.fit_bounds(all_coordinates)
 

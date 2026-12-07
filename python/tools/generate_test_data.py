@@ -3,7 +3,7 @@ import random
 from datetime import datetime , timezone , timedelta
 
 
-con = sqlite3.connect("test_deadnet_clean.db")
+con = sqlite3.connect("python/tools/test_deadnet_clean.db")
 
 cursor = con.cursor()
 con.execute("PRAGMA foreign_keys = ON")
