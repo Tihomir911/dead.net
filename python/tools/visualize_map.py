@@ -1,10 +1,11 @@
 import sqlite3
 import folium 
 from folium.plugins import MarkerCluster
+import datetime
 
 
 
-    
+
 con = sqlite3.connect("python/tools/test_deadnet_clean.db")
 map = folium.Map(location=[60.0 , 62.0], zoom_start=5)
 layer_success = folium.FeatureGroup(name = "success dot's").add_to(map)
@@ -13,31 +14,41 @@ cluster_succes = MarkerCluster().add_to(layer_success)
 cluster_error = MarkerCluster().add_to(layer_error)
 all_lat = []
 all_lon = []
+date_spisok = []
 
 cursor = con.cursor()
 
 table_measurements_date = cursor.execute("SELECT session_date FROM daily_sessions")
+
 table_measurements_date = table_measurements_date.fetchall()
 
+for date in table_measurements_date:
+    date_spisok.append(date[0])
+
+print(date_spisok)
 def choices():
     
     while True:
         
         choice = input("выбери какие точки хочешь посмотреть:\n1. All\n2. Success\n3. Error\nваш выбор - ")
+        choice_date = input(f"\nвыбери за какую дату хочешь посмотреть:")
+        
 
-        if choice in ["1" , "2" , "3"]:
-            return choice
+        
+        if choice_date in date_spisok and choice in ["1" , "2" , "3"]:
+            return choice_date , choice
         else:
             print("вы ввели не те данные")
 
+choice_date , choice = choices()
 
-choice = choices()
+
 if choice == "1":
-    table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements")
+    table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE daily_sessions.session_date = ? " , (choice_date,) )
 if choice == "2":
-    table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ?" , ("success",))
+    table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("success", choice_date,))
 if choice == "3":
-    table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ? " , ("error",))   
+    table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("error", choice_date,))   
 
      
 for i in table_measurements:
@@ -116,6 +127,7 @@ max_lon = max(all_lon)
  
 all_coordinates = [[min_lat,min_lon] , [max_lat,max_lon]]
 map.fit_bounds(all_coordinates)
+print(choice , choice_date)
 
 map.save("/mnt/hdd500/Projects/dead.net/python/tools/deadnetTEST_map_3000_demon.html")
 con.close()
