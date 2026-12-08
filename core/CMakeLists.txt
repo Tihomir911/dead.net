@@ -1,4 +1,4 @@
-add_library(deadnet_core STATIC src/common/version.cpp src/network/network_quality.cpp src/network/speed_test.cpp src/geography/geographic_coordinate.cpp src/geography/geographic_bounds.cpp src/geography/geographic_distance.cpp src/geography/geographic_route.cpp)
+add_library(deadnet_core STATIC src/common/version.cpp src/network/network_quality.cpp src/network/speed_test.cpp src/geography/geographic_coordinate.cpp src/geography/geographic_bounds.cpp src/geography/geographic_distance.cpp src/geography/geographic_route.cpp src/measurement/measurement_point.cpp)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(deadnet_core PRIVATE src/network/linux_network_probe.cpp src/network/linux_network_monitor.cpp)
@@ -70,5 +70,14 @@ if(BUILD_TESTING)
     deadnet_enable_warnings(deadnet_geographic_route_test)
 
     add_test(NAME deadnet.geographic_route COMMAND deadnet_geographic_route_test)
+    
+    add_executable(deadnet_measurement_point_test  tests/measurement/measurement_point_test.cpp)
+
+    target_link_libraries(deadnet_measurement_point_test PRIVATE deadnet_core)
+
+    deadnet_configure_project(deadnet_measurement_point_test)
+    deadnet_enable_warnings(deadnet_measurement_point_test)
+
+    add_test(NAME deadnet.measurement_point COMMAND deadnet_measurement_point_test)
 
 endif()
