@@ -208,31 +208,8 @@ int progressCallback(void* userData, curl_off_t, curl_off_t downloadNow, curl_of
 
 bool configureCommonOptions(CURL* handle, const std::string& url, const SpeedTestConfig& config, WriteContext& writeContext) {
 
-    return
+    return curl_easy_setopt(handle, CURLOPT_URL, url.c_str()) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 1L) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_MAXREDIRS, 3L) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_REDIR_PROTOCOLS_STR, "https") == CURLE_OK && curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, config.connectTimeoutSeconds) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_TIMEOUT, config.timeoutSeconds) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_NOSIGNAL, 1L) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_USERAGENT, USER_AGENT) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_SSL_VERIFYPEER, 1L) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_SSL_VERIFYHOST, 2L) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, writeCallback) == CURLE_OK && curl_easy_setopt(handle, CURLOPT_WRITEDATA, &writeContext) == CURLE_OK;
 
-        curl_easy_setopt(handle, CURLOPT_URL, url.c_str()) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 1L) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_MAXREDIRS, 3L) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_REDIR_PROTOCOLS_STR, "https") == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, config.connectTimeoutSeconds) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_TIMEOUT, config.timeoutSeconds) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_NOSIGNAL, 1L) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_USERAGENT, USER_AGENT) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_SSL_VERIFYPEER, 1L) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_SSL_VERIFYHOST, 2L) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, writeCallback) == CURLE_OK &&
-
-        curl_easy_setopt(handle, CURLOPT_WRITEDATA, &writeContext) == CURLE_OK;
 }
 
 bool configureProgressOptions(CURL* handle, ProgressContext& progressContext) {
