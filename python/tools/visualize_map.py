@@ -25,18 +25,35 @@ table_measurements_date = table_measurements_date.fetchall()
 for date in table_measurements_date:
     date_spisok.append(date[0])
 
-print(date_spisok)
+
 def choices():
     
     while True:
         
         choice = input("выбери какие точки хочешь посмотреть:\n1. All\n2. Success\n3. Error\nваш выбор - ")
-        choice_date = input(f"\nвыбери за какую дату хочешь посмотреть:")
+        print("какую дату ты хочешь выбрать:")
+        print("все даты - 0\n")
+        
+        for i , date in enumerate(date_spisok , start= 1):
+            print(f"{i} ---> {date}")
+        choice_date = int(input("ваш выбор - "))
+        
         
 
+        match choice_date:
+            case 0:
+                choice_date = "all"
+            case _:
+                if choice_date >= 1 and choice_date <= len(date_spisok):
+                    choice_date =  date_spisok[choice_date- 1 ]
+                    print(choice_date)
+                else:
+                    print("введено неправильное знaчение")
+                    continue
         
-        if choice_date in date_spisok and choice in ["1" , "2" , "3"]:
-            return choice_date , choice
+        if  choice in [ "1" , "2" , "3"]:
+            return  choice_date , choice 
+        
         else:
             print("вы ввели не те данные")
 
@@ -50,7 +67,9 @@ if choice == "2":
 if choice == "3":
     table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("error", choice_date,))   
 
-     
+
+
+
 for i in table_measurements:
     for_folium = (i[0] , i[1] )
     marker_color = i[9] 
@@ -127,7 +146,8 @@ max_lon = max(all_lon)
  
 all_coordinates = [[min_lat,min_lon] , [max_lat,max_lon]]
 map.fit_bounds(all_coordinates)
-print(choice , choice_date)
+
+
 
 map.save("/mnt/hdd500/Projects/dead.net/python/tools/deadnetTEST_map_3000_demon.html")
 con.close()
