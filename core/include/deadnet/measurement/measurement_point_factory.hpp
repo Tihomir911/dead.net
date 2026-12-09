@@ -7,11 +7,12 @@
 
 namespace deadnet::measurement {
 
-    class measurementPointFactory final  {
-        
-        public:
+class MeasurementPointFactory final {
 
-            [[nodiscard]] static std::optional<MeasurementPoint> fromSpeedTestResult(const network::SpeedTestResult& result, const geography::GeographicCoordinate& coordinate, network::ConnectionType connectionType) noexcept;
+    public:
 
+    [[nodiscard]] static std::optional<MeasurementPoint> fromSpeedTestResult(const network::SpeedTestResult& result, const geography::GeographicCoordinate& coordinate, network::ConnectionType connectionType) noexcept;
+    
     };
+
 }
