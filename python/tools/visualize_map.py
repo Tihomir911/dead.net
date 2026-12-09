@@ -33,12 +33,15 @@ def choices():
         choice = input("выбери какие точки хочешь посмотреть:\n1. All\n2. Success\n3. Error\nваш выбор - ")
         print("какую дату ты хочешь выбрать:")
         print("\nвсе даты - 0")
+
         
         for i , date in enumerate(date_spisok , start= 1):
-            print(f"{i} ---> {date}")
-        choice_date = int(input("ваш выбор - "))
-        
-        
+            print(f"{i} ---> {date}")      
+        try:
+            choice_date = int(input("ваш выбор - "))
+        except ValueError:
+            print("вы ввели не число")
+            continue
 
         match choice_date:
             case 0:
@@ -47,17 +50,15 @@ def choices():
                 if choice_date >= 1 and choice_date <= len(date_spisok):
                     choice_date =  date_spisok[choice_date- 1 ]
                     print(choice_date)
-
+                
                 else:
                     print("введено неправильное знaчение")
                     continue
-        
-        
         if  choice in [ "1" , "2" , "3"]:
-            return  choice_date , choice 
-        
+                    return  choice_date , choice 
         else:
             print("вы ввели не те данные")
+        
 
 choice_date , choice = choices()
 
@@ -144,14 +145,19 @@ for i in table_measurements:
 
 folium.LayerControl().add_to(map)
 
-min_lat = min(all_lat)
-max_lat = max(all_lat)
 
-min_lon = min(all_lon)
-max_lon = max(all_lon)
- 
-all_coordinates = [[min_lat,min_lon] , [max_lat,max_lon]]
-map.fit_bounds(all_coordinates)
+if not all_lat or not all_lon:
+    print("по выбранным параметрам измерения не найдены")
+
+else:
+    min_lat = min(all_lat)
+    max_lat = max(all_lat)
+
+    min_lon = min(all_lon)
+    max_lon = max(all_lon)
+
+    all_coordinates = [[min_lat,min_lon] , [max_lat,max_lon]]
+    map.fit_bounds(all_coordinates)
 
 
 
