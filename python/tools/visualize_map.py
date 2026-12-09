@@ -32,7 +32,7 @@ def choices():
         
         choice = input("выбери какие точки хочешь посмотреть:\n1. All\n2. Success\n3. Error\nваш выбор - ")
         print("какую дату ты хочешь выбрать:")
-        print("все даты - 0\n")
+        print("\nвсе даты - 0")
         
         for i , date in enumerate(date_spisok , start= 1):
             print(f"{i} ---> {date}")
@@ -47,9 +47,11 @@ def choices():
                 if choice_date >= 1 and choice_date <= len(date_spisok):
                     choice_date =  date_spisok[choice_date- 1 ]
                     print(choice_date)
+
                 else:
                     print("введено неправильное знaчение")
                     continue
+        
         
         if  choice in [ "1" , "2" , "3"]:
             return  choice_date , choice 
@@ -59,16 +61,20 @@ def choices():
 
 choice_date , choice = choices()
 
-
-if choice == "1":
-    table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE daily_sessions.session_date = ? " , (choice_date,) )
-if choice == "2":
-    table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("success", choice_date,))
-if choice == "3":
-    table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("error", choice_date,))   
-
-
-
+if choice_date == "all":
+    if choice == "1":
+        table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements")
+    elif choice == "2":
+        table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements  WHERE status = ?" , ("success",))
+    elif choice == "3":
+        table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ?" , ("error",))   
+else:
+    if choice == "1":
+            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE daily_sessions.session_date = ? " , (choice_date,))
+    elif choice == "2":
+            table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("success", choice_date,))
+    elif choice == "3":
+            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("error", choice_date,))   
 
 for i in table_measurements:
     for_folium = (i[0] , i[1] )
@@ -151,3 +157,5 @@ map.fit_bounds(all_coordinates)
 
 map.save("/mnt/hdd500/Projects/dead.net/python/tools/deadnetTEST_map_3000_demon.html")
 con.close()
+
+
