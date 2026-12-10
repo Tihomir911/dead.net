@@ -26,8 +26,4 @@ if(BUILD_TESTING)
 
     add_test(NAME deadnet.linux_interface_collector COMMAND deadnet_linux_interface_collector_test)
 
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        add_subdirectory(apps/linux-cli)
-    endif()
-
 endif()
