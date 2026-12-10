@@ -163,8 +163,9 @@ else:
     map.fit_bounds(all_coordinates)
 
 
+html = connect / "deadnetTEST_map_3000_demon.html"
+map.save(html)
 
-map.save("/mnt/hdd500/Projects/dead.net/python/tools/deadnetTEST_map_3000_demon.html")
 con.close()
 
 
