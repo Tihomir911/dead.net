@@ -1,12 +1,15 @@
 import sqlite3
 import folium 
 from folium.plugins import MarkerCluster
-import datetime
+from pathlib import Path
+
+
+connect = Path(__file__).resolve().parent
+database = connect / "test_deadnet_clean.db"
+con = sqlite3.connect(database)
 
 
 
-
-con = sqlite3.connect("python/tools/test_deadnet_clean.db")
 map = folium.Map(location=[60.0 , 62.0], zoom_start=5)
 layer_success = folium.FeatureGroup(name = "success dot's").add_to(map)
 layer_error = folium.FeatureGroup(name = "error dot's").add_to(map)
