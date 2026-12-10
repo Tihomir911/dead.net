@@ -2,11 +2,22 @@ import sqlite3
 import folium 
 from folium.plugins import MarkerCluster
 from pathlib import Path
-
+import sys
 
 connect = Path(__file__).resolve().parent
 database = connect / "test_deadnet_clean.db"
-con = sqlite3.connect(database)
+
+if database.is_file():
+    try:
+        con = sqlite3.connect(database)
+    except sqlite3.Error:
+        print("база данных не найдена")
+        sys.exit(1)
+else:
+    print("базы данных не существует")
+    sys.exit(1)
+            
+        
 
 
 
@@ -161,7 +172,7 @@ else:
 
     all_coordinates = [[min_lat,min_lon] , [max_lat,max_lon]]
     map.fit_bounds(all_coordinates)
-
+    
 
 html = connect / "deadnetTEST_map_3000_demon.html"
 map.save(html)
