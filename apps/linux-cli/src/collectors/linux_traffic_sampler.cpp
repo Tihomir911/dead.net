@@ -1,4 +1,3 @@
-
 #include "deadnet/cli/collectors/linux_traffic_sampler.hpp"
 
 #include <array>
