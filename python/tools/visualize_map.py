@@ -32,9 +32,15 @@ date_spisok = []
 
 cursor = con.cursor()
 
-table_measurements_date = cursor.execute("SELECT session_date FROM daily_sessions")
 
-table_measurements_date = table_measurements_date.fetchall()
+
+try:
+    table_measurements_date = cursor.execute("SELECT session_date FROM daily_sessions")
+    table_measurements_date = table_measurements_date.fetchall()
+except sqlite3.Error:
+    print("запрос на подключение к daily_sessions не прошел")
+    con.close()
+    sys.exit(1)
 
 for date in table_measurements_date:
     date_spisok.append(date[0])
@@ -75,21 +81,26 @@ def choices():
         
 
 choice_date , choice = choices()
-
-if choice_date == "all":
-    if choice == "1":
-        table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements")
-    elif choice == "2":
-        table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements  WHERE status = ?" , ("success",))
-    elif choice == "3":
-        table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ?" , ("error",))   
-else:
-    if choice == "1":
-            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE daily_sessions.session_date = ? " , (choice_date,))
-    elif choice == "2":
-            table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("success", choice_date,))
-    elif choice == "3":
-            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("error", choice_date,))   
+try:
+    if choice_date == "all":
+        if choice == "1":
+            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements")
+        elif choice == "2":
+            table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements  WHERE status = ?" , ("success",))
+        elif choice == "3":
+            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ?" , ("error",))   
+    else:
+        if choice == "1":
+                table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE daily_sessions.session_date = ? " , (choice_date,))
+        elif choice == "2":
+                table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("success", choice_date,))
+        elif choice == "3":
+                table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("error", choice_date,))   
+    table_measurements = table_measurements.fetchall()
+except sqlite3.Error:
+    print("вывод не может быть выполенен: оишбка при запросе к таблицам в базе данных")
+    con.close()
+    sys.exit(1)
 
 for i in table_measurements:
     for_folium = (i[0] , i[1] )
