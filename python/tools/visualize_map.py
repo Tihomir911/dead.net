@@ -97,6 +97,7 @@ try:
         elif choice == "3":
                 table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("error", choice_date,))   
     table_measurements = table_measurements.fetchall()
+    
 except sqlite3.Error:
     print("вывод не может быть выполенен: оишбка при запросе к таблицам в базе данных")
     con.close()
@@ -152,9 +153,15 @@ for i in table_measurements:
         date = "нет данных о дате"
     else:
         date = f"{date}"
+    
+    
+    if latitude is None or longitude is None:
+        print("таких кординат нет")
+        continue
+    else:
+        all_lat.append(latitude)
+        all_lon.append(longitude)
 
-    all_lat.append(latitude)
-    all_lon.append(longitude)
     dot_for_map = folium.Popup(f"status - {status}<br>download - {download}<br>upload - {upload}<br>ping - {ping}<br>jitter - {jitter}<br>packet_loss - {packet_loss}<br> connection_type - {connection}<br> date - {date}", max_width=400)
     marker_icon = folium.Icon(color=marker_color)
 
