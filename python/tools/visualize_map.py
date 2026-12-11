@@ -2,11 +2,22 @@ import sqlite3
 import folium 
 from folium.plugins import MarkerCluster
 from pathlib import Path
-
+import sys
 
 connect = Path(__file__).resolve().parent
 database = connect / "test_deadnet_clean.db"
-con = sqlite3.connect(database)
+
+if database.is_file():
+    try:
+        con = sqlite3.connect(database)
+    except sqlite3.Error:
+        print("база данных не найдена")
+        sys.exit(1)
+else:
+    print("базы данных не существует")
+    sys.exit(1)
+            
+        
 
 
 
@@ -21,9 +32,15 @@ date_spisok = []
 
 cursor = con.cursor()
 
-table_measurements_date = cursor.execute("SELECT session_date FROM daily_sessions")
 
-table_measurements_date = table_measurements_date.fetchall()
+
+try:
+    table_measurements_date = cursor.execute("SELECT session_date FROM daily_sessions")
+    table_measurements_date = table_measurements_date.fetchall()
+except sqlite3.Error:
+    print("запрос на подключение к daily_sessions не прошел")
+    con.close()
+    sys.exit(1)
 
 for date in table_measurements_date:
     date_spisok.append(date[0])
@@ -64,21 +81,27 @@ def choices():
         
 
 choice_date , choice = choices()
-
-if choice_date == "all":
-    if choice == "1":
-        table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements")
-    elif choice == "2":
-        table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements  WHERE status = ?" , ("success",))
-    elif choice == "3":
-        table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ?" , ("error",))   
-else:
-    if choice == "1":
-            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE daily_sessions.session_date = ? " , (choice_date,))
-    elif choice == "2":
-            table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("success", choice_date,))
-    elif choice == "3":
-            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("error", choice_date,))   
+try:
+    if choice_date == "all":
+        if choice == "1":
+            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements")
+        elif choice == "2":
+            table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements  WHERE status = ?" , ("success",))
+        elif choice == "3":
+            table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements WHERE status = ?" , ("error",))   
+    else:
+        if choice == "1":
+                table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at , status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE daily_sessions.session_date = ? " , (choice_date,))
+        elif choice == "2":
+                table_measurements =  cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("success", choice_date,))
+        elif choice == "3":
+                table_measurements = cursor.execute("SELECT latitude , longitude , download_mbps , upload_mbps , ping_ms , jitter_ms , packet_loss_percent , connection_type , measured_at ,  status FROM measurements JOIN daily_sessions ON daily_sessions.id = measurements.session_id WHERE status = ? AND daily_sessions.session_date = ?" , ("error", choice_date,))   
+    table_measurements = table_measurements.fetchall()
+    
+except sqlite3.Error:
+    print("вывод не может быть выполенен: оишбка при запросе к таблицам в базе данных")
+    con.close()
+    sys.exit(1)
 
 for i in table_measurements:
     for_folium = (i[0] , i[1] )
@@ -130,9 +153,15 @@ for i in table_measurements:
         date = "нет данных о дате"
     else:
         date = f"{date}"
+    
+    
+    if latitude is None or longitude is None:
+        print("таких кординат нет")
+        continue
+    else:
+        all_lat.append(latitude)
+        all_lon.append(longitude)
 
-    all_lat.append(latitude)
-    all_lon.append(longitude)
     dot_for_map = folium.Popup(f"status - {status}<br>download - {download}<br>upload - {upload}<br>ping - {ping}<br>jitter - {jitter}<br>packet_loss - {packet_loss}<br> connection_type - {connection}<br> date - {date}", max_width=400)
     marker_icon = folium.Icon(color=marker_color)
 
@@ -161,7 +190,7 @@ else:
 
     all_coordinates = [[min_lat,min_lon] , [max_lat,max_lon]]
     map.fit_bounds(all_coordinates)
-
+    
 
 html = connect / "deadnetTEST_map_3000_demon.html"
 map.save(html)
