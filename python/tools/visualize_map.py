@@ -103,9 +103,14 @@ except sqlite3.Error:
     con.close()
     sys.exit(1)
 
+coordinate_marshrute = []
+
 for i in table_measurements:
     for_folium = (i[0] , i[1] )
     marker_color = i[9] 
+    
+            
+    
     
 
     if marker_color == "success":
@@ -161,6 +166,8 @@ for i in table_measurements:
     else:
         all_lat.append(latitude)
         all_lon.append(longitude)
+        coordinate_marshrute.append(for_folium) 
+
 
     dot_for_map = folium.Popup(f"status - {status}<br>download - {download}<br>upload - {upload}<br>ping - {ping}<br>jitter - {jitter}<br>packet_loss - {packet_loss}<br> connection_type - {connection}<br> date - {date}", max_width=400)
     marker_icon = folium.Icon(color=marker_color)
@@ -194,7 +201,7 @@ else:
 
 html = connect / "deadnetTEST_map_3000_demon.html"
 map.save(html)
-
+print(coordinate_marshrute)
 con.close()
 
 
