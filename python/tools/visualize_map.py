@@ -26,6 +26,7 @@ layer_success = folium.FeatureGroup(name = "success dot's").add_to(map)
 layer_error = folium.FeatureGroup(name = "error dot's").add_to(map)
 cluster_succes = MarkerCluster().add_to(layer_success)
 cluster_error = MarkerCluster().add_to(layer_error)
+layer_route = folium.FeatureGroup(name = "route").add_to(map)
 all_lat = []
 all_lon = []
 date_spisok = []
@@ -172,6 +173,7 @@ for i in table_measurements:
     dot_for_map = folium.Popup(f"status - {status}<br>download - {download}<br>upload - {upload}<br>ping - {ping}<br>jitter - {jitter}<br>packet_loss - {packet_loss}<br> connection_type - {connection}<br> date - {date}", max_width=400)
     marker_icon = folium.Icon(color=marker_color)
 
+    
     if status == "success":
         folium.Marker(location=for_folium , icon=marker_icon , popup=dot_for_map ).add_to(cluster_succes)
     if status == "error":
@@ -181,6 +183,10 @@ for i in table_measurements:
     print("\n=== измерение ===")
     print(f"широта - {latitude}\nдолгота - {longitude}\nстатус - {status}\nскорость загрузки - {download}\n скорость отдачи {upload}\nзадержка {ping}\nколебание задержки - {jitter}\nпотеря пакетов {packet_loss}\nтип соединения {connection}\nдата и время измерения - {date}")
 
+if len(coordinate_marshrute) < 2:
+    print("недостаточно элементов")
+else:
+    folium.PolyLine(locations= coordinate_marshrute , color = "red" , weight = 4 , opacity = 0.8 , tooltip= "маршрут").add_to(layer_route)
 
 folium.LayerControl().add_to(map)
 
