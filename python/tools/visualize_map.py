@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 connect = Path(__file__).resolve().parent
-database = connect / "test_deadnet_clean.db"
+database = connect / "test_deadnet_v2.db"
 
 if database.is_file():
     try:
