@@ -87,6 +87,39 @@ else:
 pack_loss_measurements = cursor.execute ("SELECT AVG(packet_loss_percent) FROM measurements")
 pack_loss_measurements = pack_loss_measurements.fetchone()[0]
 
+
+print("\n === МИНИМАЛЬНЫЕ И МАКСИМАЛЬНЫЕ ЗНАЧЕНИЯ ===")
+
+max_speed_download = cursor.execute("SELECT MAX(download_mbps) FROM measurements")
+max_speed_download = max_speed_download.fetchone()[0]
+
+min_speed_download = cursor.execute("SELECT MIN(download_mbps) FROM measurements")
+min_speed_download = min_speed_download.fetchone()[0]
+
+max_speed_upload = cursor.execute("SELECT MAX(upload_mbps) FROM measurements")
+max_speed_upload = max_speed_upload.fetchone()[0]
+
+min_speed_upload = cursor.execute("SELECT MIN(upload_mbps) FROM measurements")
+min_speed_upload = min_speed_upload.fetchone()[0]
+
+max_ping = cursor.execute("SELECT MAX(ping_ms) FROM measurements")
+max_ping = max_ping.fetchone()[0]
+
+min_ping = cursor.execute("SELECT MIN(ping_ms) FROM measurements")
+min_ping = min_ping.fetchone()[0]
+
+print("\n === donwload === ")
+print(f"максимальная скорость загрузки - {max_speed_download} mbps")
+print(f"минимальная скорость загрузки - {min_speed_download} mbps")
+
+print("\n === upload ===")
+print(f"максимальная скорость отдачи - {max_speed_upload} mbps")
+print(f"минимальная скорость отдачи - {min_speed_upload} mbps")
+
+print("\n === ping ===")
+print(f"максимальный пинг - {max_ping} ms")
+print(f"минимальный пинг - {min_ping} ms")
+
 if pack_loss_measurements is None:
     print("нет данных")
 else:
@@ -116,6 +149,9 @@ for i in days_measurements:
         avg_upload_speed = round(i[2] , 2 )
         
         print(f"средняя скорость соединения - {avg_download_speeed} Mbps\nсредняя скорость отдачи - {avg_upload_speed}Mbps")
+
+print("\n === СТАТИСТИКА ПО ТИПАМ ПОДКЛЮЧЕНИЯ ===")
+connection_type = cursor.execute("SELECT connection_type FROM measurements")
 
 con.close()
 
