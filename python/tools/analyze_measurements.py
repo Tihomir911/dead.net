@@ -1,10 +1,23 @@
 import sqlite3
+from pathlib import Path
+import sys
 
 print("DEAD.NET ANALYSIS")
-con = sqlite3.connect("test_deadnet_clean.db")
+
+connect = Path(__file__).resolve().parent
+database = connect / "test_deadnet_v2.db"
+
+if database.is_file():
+    try:
+        con = sqlite3.connect(database)
+    except sqlite3.Error:
+        print("база данных не найдена")
+        sys.exit(1)
+else:
+    print("базы данных не  существует")
+    sys.exit(1)
 
 cursor = con.cursor()
-
 
 measurements_total = cursor.execute("SELECT COUNT (*) FROM measurements")
 measurements_total = measurements_total.fetchone()[0]
@@ -12,21 +25,19 @@ measurements_total = measurements_total.fetchone()[0]
 print("==== ИЗМЕРЕНИЯ ====")
 print(f"всего измерений - {measurements_total}")
 
+
+
+print("\n==== СОЕДИНЕНИЯ ====")
+
 succes_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE status =  'success'")
 succes_measurements = succes_measurements.fetchone()[0]
 print(f"успешные измерения - {succes_measurements}")
 
-
-
-no_connection_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE status = 'no_connection'")
-no_connection_measurements = no_connection_measurements.fetchone()[0]
-print("\n==== СОЕДИНЕНИЯ ====")
-print(f"без соединения - {no_connection_measurements}")
-
-
-errors_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE status = 'test_error'")
+errors_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE status = 'error'")
 errors_measurements = errors_measurements.fetchone()[0]
-print(f"с ошибками - {errors_measurements}")
+print(f"без соединения - {errors_measurements}")
+
+
 
 print("\n=== СРЕДНИЕ ЗНАЧЕНИЯ СОЕДИНЕНИЯ ===")
 loading_speed = cursor.execute("SELECT AVG(download_mbps) FROM measurements")
@@ -78,7 +89,7 @@ else:
 
 print("\n=== СТАТИСТИКА ПО ДАТАМ ===")
 
-days_measurements = cursor.execute("SELECT session_date , AVG (download_mbps) , AVG(upload_mbps), SUM (CASE WHEN status = 'no_connection' THEN 1 ELSE 0 END) , COUNT(*) FROM measurements JOIN daily_sessions ON measurements.session_id = daily_sessions.id GROUP BY session_date")
+days_measurements = cursor.execute("SELECT session_date , AVG (download_mbps) , AVG(upload_mbps), SUM (CASE WHEN status = 'error' THEN 1 ELSE 0 END) , COUNT(*) FROM measurements JOIN daily_sessions ON measurements.session_id = daily_sessions.id GROUP BY session_date")
 
 days_measurements = days_measurements.fetchall()
 
