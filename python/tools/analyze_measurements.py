@@ -37,6 +37,13 @@ errors_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE s
 errors_measurements = errors_measurements.fetchone()[0]
 print(f"без соединения - {errors_measurements}")
 
+if measurements_total > 0:
+    precent_succes = round(succes_measurements / measurements_total * 100 , 2 )
+    precent_error = round(errors_measurements / measurements_total * 100 , 2)
+    print(f"процент соединений с интернетом - {precent_succes} %")
+    print(f"процент соединений без интернета - {precent_error} %")
+else:
+    print("измерения отсутсвуют")
 
 
 print("\n=== СРЕДНИЕ ЗНАЧЕНИЯ СОЕДИНЕНИЯ ===")
@@ -48,7 +55,6 @@ if loading_speed is None:
 else:
     loading_speed = round(loading_speed , 2)
     print(f"средняя скорость загрузки - {loading_speed} Mbps")
-
 
 ping_measurements = cursor.execute("SELECT AVG(ping_ms) FROM measurements")
 ping_measurements = ping_measurements.fetchone()[0]
