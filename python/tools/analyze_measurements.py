@@ -151,7 +151,13 @@ for i in days_measurements:
         print(f"средняя скорость соединения - {avg_download_speeed} Mbps\nсредняя скорость отдачи - {avg_upload_speed}Mbps")
 
 print("\n === СТАТИСТИКА ПО ТИПАМ ПОДКЛЮЧЕНИЯ ===")
-connection_type = cursor.execute("SELECT connection_type FROM measurements")
+
+
+total_measurements = cursor.execute("SELECT connection_type, COUNT(*) FROM measurements GROUP BY connection_type ")
+total_measurements = total_measurements.fetchall()
+for i in total_measurements:
+    print(f"\n === {i[0]} ===")
+    print(f"всего измерений - {i[1]}")    
 
 con.close()
 
