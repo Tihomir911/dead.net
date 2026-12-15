@@ -153,12 +153,17 @@ for i in days_measurements:
 print("\n === СТАТИСТИКА ПО ТИПАМ ПОДКЛЮЧЕНИЯ ===")
 
 
-total_measurements = cursor.execute("SELECT connection_type, COUNT(*) FROM measurements GROUP BY connection_type ")
+total_measurements = cursor.execute("SELECT connection_type, COUNT(*) , SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) , SUM(CASE WHEN status = 'error' THEN 1 ELSE 0 END) FROM measurements GROUP BY connection_type ")
 total_measurements = total_measurements.fetchall()
+
+
 for i in total_measurements:
+    #остановился на процентах успешных измерений
     print(f"\n === {i[0]} ===")
     print(f"всего измерений - {i[1]}")    
-
+    print(f"успешных измерений - {i[2]}")
+    print(f"ошибок - {i[3]}")
+    
 con.close()
 
 
