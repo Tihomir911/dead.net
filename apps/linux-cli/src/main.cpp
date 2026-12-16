@@ -35,7 +35,7 @@ namespace {
 
     }
 
-    class Terminal final {
+    /*class Terminal final {
         
         public:
     
@@ -144,7 +144,7 @@ namespace {
 
         return result;
     
-    }
+    }*/
 
     [[nodiscard]] std::string makeBar(double value, double maximum) {
     
