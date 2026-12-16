@@ -1,4 +1,4 @@
-add_library(deadnet_linux_cli_collectors STATIC src/collectors/linux_traffic_sampler.cpp src/collectors/linux_interface_collector.cpp src/collectors/linux_route_collector.cpp)
+add_library(deadnet_linux_cli_collectors STATIC src/collectors/linux_traffic_sampler.cpp src/collectors/linux_interface_collector.cpp src/collectors/linux_route_collector.cpp src/collectors/linux_network_info_collector.cpp)
 
 target_include_directories(deadnet_linux_cli_collectors PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 
@@ -31,5 +31,14 @@ if(BUILD_TESTING)
     deadnet_enable_warnings(deadnet_linux_interface_collector_test)
 
     add_test(NAME deadnet.linux_interface_collector COMMAND deadnet_linux_interface_collector_test)
+
+        add_executable(deadnet_linux_network_info_collector_test tests/linux_network_info_collector_test.cpp)
+
+    target_link_libraries(deadnet_linux_network_info_collector_test PRIVATE deadnet_linux_cli_collectors)
+
+    deadnet_configure_project(deadnet_linux_network_info_collector_test)
+    deadnet_enable_warnings(deadnet_linux_network_info_collector_test)
+
+    add_test(NAME deadnet.linux_network_info_collector COMMAND deadnet_linux_network_info_collector_test)
 
 endif()
