@@ -251,11 +251,19 @@ namespace {
     void render(const std::vector<NetworkInterfaceInfo>& interfaces, std::size_t selected, const std::optional<TrafficSnapshot>& traffic, const std::deque<TrafficRate>& history)  {
         std::cout << "\033[2J\033[H";
 
-        std::cout << red
-                  << "============================================================\n"
-                  << "                       DEAD.NET CLI\n"
-                  << "============================================================\n"
-                  << reset;
+        std::cout << "\n"
+          << red << "  ┌──────────────────────────────────────────────────────────────┐\n"
+          << "  │" << reset << "                                                              "
+          << red << "│\n"
+          << "  │  " << white << "██████╗ ███████╗ █████╗ ██████╗" 
+          << red << "  .NET" << reset
+          << "                                  "
+          << red << "│\n"
+          << "  │  " << gray << "NETWORK MONITOR" << reset
+          << "                                           "
+          << red << "│\n"
+          << red << "  └──────────────────────────────────────────────────────────────┘\n"
+          << reset;
 
         if (interfaces.empty()) {
             std::cout << "\nNo network interfaces found.\n";
