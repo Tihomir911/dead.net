@@ -5,7 +5,7 @@ target_include_directories(deadnet_linux_cli_collectors PUBLIC $<BUILD_INTERFACE
 deadnet_configure_project(deadnet_linux_cli_collectors)
 deadnet_enable_warnings(deadnet_linux_cli_collectors)
 
-add_executable(deadnet src/main.cpp)
+add_executable(deadnet src/main.cpp src/ui/terminal.cpp)
 
 target_link_libraries(deadnet PRIVATE deadnet_linux_cli_collectors)
 
@@ -22,7 +22,6 @@ if(BUILD_TESTING)
     deadnet_enable_warnings(deadnet_linux_traffic_sampler_test)
 
     add_test(NAME deadnet.linux_traffic_sampler COMMAND deadnet_linux_traffic_sampler_test)
-
 
     add_executable(deadnet_linux_interface_collector_test tests/linux_interface_collector_test.cpp)
 

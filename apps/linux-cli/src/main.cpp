@@ -35,7 +35,7 @@ namespace {
 
     }
 
-    class Terminal final {
+    /*class Terminal final {
         
         public:
     
@@ -144,6 +144,58 @@ namespace {
 
         return result;
     
+    }*/
+
+    [[nodiscard]] std::string formatBytes(double bytes) {
+
+        constexpr double unit = 1024.0;
+        const char* suffixes[] = {"B", "KB", "MB", "GB", "TB"};
+
+        std::size_t index = 0;
+
+        while (bytes >= unit && index < 4) {
+        
+            bytes /= unit;
+            ++index;
+    
+        }
+
+        std::ostringstream output;
+
+        output << std::fixed << std::setprecision(index == 0 ? 0 : 2) << bytes << ' ' << suffixes[index];
+
+        return output.str();
+    }
+
+    [[nodiscard]] std::string formatRate(double bytesPerSecond) {
+        return formatBytes(bytesPerSecond) + "/s";
+    }
+
+    [[nodiscard]] std::string joinAddresses(const std::vector<std::string>& addresses) {
+    
+        if (addresses.empty()) {    
+    
+            return "none";
+    
+        }
+
+        std::string result;
+
+
+        for (const auto& address : addresses) {
+
+            if (!result.empty()) {
+
+                result += ", ";
+
+            }
+
+
+            result += address;
+
+        }
+
+        return result;
     }
 
     [[nodiscard]] std::string makeBar(double value, double maximum) {
