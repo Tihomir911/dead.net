@@ -310,21 +310,21 @@ namespace {
     
         result += ' ';
 
-
         const std::size_t used = visibleWidth(result) + 1;
-
 
         if (width > used) {
 
-            result.append(width - used, '─');
+            for (std::size_t i = used; i < width; ++i) {
+
+                result += "─";
+
+            }
 
         }
 
-
-        result += '┐';
+        result += "┐";
 
         return result;
-
     }
 
 
