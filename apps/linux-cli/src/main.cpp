@@ -1,6 +1,6 @@
-
 #include "deadnet/cli/collectors/linux_interface_collector.hpp"
 #include "deadnet/cli/collectors/linux_traffic_sampler.hpp"
+#include "deadnet/cli/ui/terminal.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -13,13 +13,14 @@
 #include <sstream>
 #include <string>
 #include <string_view>
-#include <termios.h>
+#include <optional>
 #include <unistd.h>
 #include <vector>
 
 namespace {
 
     using namespace deadnet::cli::collectors;
+    using deadnet::cli::ui::Terminal;
 
     constexpr std::string_view red = "\033[38;2;190;55;75m";
     constexpr std::string_view white = "\033[97m";
