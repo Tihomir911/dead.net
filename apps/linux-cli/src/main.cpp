@@ -1,4 +1,5 @@
 #include "deadnet/cli/collectors/linux_interface_collector.hpp"
+#include "deadnet/cli/collectors/linux_route_collector.hpp"
 #include "deadnet/cli/collectors/linux_traffic_sampler.hpp"
 #include "deadnet/cli/ui/terminal.hpp"
 
@@ -315,9 +316,7 @@ namespace {
 
             if (!traffic->rateAvailable) {
     
-                std::cout << gray
-                          << "\n Waiting for the next sample to calculate speed..."
-                          << reset << '\n';
+                std::cout << gray << "\n Waiting for the next sample to calculate speed..." << reset << '\n';
             
             }
     
@@ -358,6 +357,7 @@ int main() {
 
     LinuxInterfaceCollector interfaceCollector;
     LinuxTrafficSampler trafficSampler;
+    LinuxRouteCollector routeCollector;
 
     std::deque<TrafficRate> history;
 
