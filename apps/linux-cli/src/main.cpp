@@ -327,13 +327,25 @@ namespace {
         return result;
     }
 
-
     [[nodiscard]] std::string makePanelBottom(std::size_t width) {
+    
+        std::string result = "└";
 
-        return "└" + std::string(width > 2 ? width - 2 : 0, '─') + "┘";
+        if (width > 2) {
+
+            for (std::size_t i = 0; i < width - 2; ++i) {
+
+                result += "─";
+
+            }
+
+        }
+
+        result += "┘";
+
+        return result;
 
     }
-
 
     void drawPanelPair(std::string_view leftTitle, const std::vector<std::string>& leftRows, std::size_t leftWidth, std::string_view rightTitle, const std::vector<std::string>& rightRows, std::size_t rightWidth, const std::vector<bool>& leftAccent = {}) {
         
