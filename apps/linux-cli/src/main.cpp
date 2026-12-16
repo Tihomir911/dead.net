@@ -1,19 +1,23 @@
 #include "deadnet/cli/collectors/linux_interface_collector.hpp"
+#include "deadnet/cli/collectors/linux_route_collector.hpp"
 #include "deadnet/cli/collectors/linux_traffic_sampler.hpp"
 #include "deadnet/cli/ui/terminal.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <csignal>
 #include <cstdint>
 #include <deque>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <optional>
 #include <poll.h>
 #include <sstream>
 #include <string>
 #include <string_view>
-#include <optional>
+#include <sys/ioctl.h>
 #include <unistd.h>
 #include <vector>
 
@@ -35,312 +39,617 @@ namespace {
 
     }
 
-    /*class Terminal final {
-        
-        public:
+    [[nodiscard]] std::size_t visibleWidth(std::string_view value) {
     
-            Terminal() {
-
-                if (!isatty(STDIN_FILENO)) {
-            
-                    return;
-        
-                }
-
-                if (tcgetattr(STDIN_FILENO, &original_) != 0) {
-        
-                    return;
-        
-                }
-
-                termios raw = original_;
-                raw.c_lflag &= static_cast<tcflag_t>(~(ICANON | ECHO));
-                raw.c_cc[VMIN] = 0;
-                raw.c_cc[VTIME] = 0;
-
-                if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) != 0) {
-        
-                    return;
-        
-                }
-
-                active_ = true;
-                std::cout << "\033[?25l";
-            }
-
-            ~Terminal() {
-            
-                if (active_) {
-            
-                    tcsetattr(STDIN_FILENO, TCSAFLUSH, &original_);
-            
-                    std::cout << "\033[?25h" << reset << "\n" << std::flush;
-        
-                }
-    
-            }
+        std::size_t width = 0;
 
 
-            [[nodiscard]] bool active() const noexcept {
+        for (const unsigned char ch : value) {
 
-                return active_;
+            if ((ch & 0xC0U) != 0x80U) {
+
+                ++width;
 
             }
-
-        private:
-    
-            termios original_{};
-            bool active_{false};
-        };
-
-        [[nodiscard]] std::string formatBytes(double bytes) {
-    
-            constexpr double unit = 1024.0;
-
-            const char* suffixes[] = {"B", "KB", "MB", "GB", "TB"};
-
-            std::size_t index = 0;
-
-            while (bytes >= unit && index < 4) {
-        
-                bytes /= unit;
-        
-                ++index;
-            }
-
-            std::ostringstream output;
-    
-            output << std::fixed << std::setprecision(index == 0 ? 0 : 2)<< bytes << ' ' << suffixes[index];
-
-            return output.str();
-        }
-
-        [[nodiscard]] std::string formatRate(double bytesPerSecond) {
-    
-            return formatBytes(bytesPerSecond) + "/s";
 
         }
 
-        [[nodiscard]] std::string joinAddresses(const std::vector<std::string>& addresses) {
+
+        return width;
     
-            if (addresses.empty()) {
-    
-                return "none";
-    
+    }
+
+
+    [[nodiscard]] std::string fit(std::string_view value, std::size_t width) {
+
+        std::string result;
+
+        std::size_t used = 0;
+
+
+        for (std::size_t i = 0; i < value.size();) {
+
+            const auto ch = static_cast<unsigned char>(value[i]);
+
+
+            std::size_t length = 1;
+
+            if ((ch & 0xF8U) == 0xF0U) {
+
+                length = 4;
+
+            } else if ((ch & 0xF0U) == 0xE0U) {
+
+                length = 3;
+
+            } else if ((ch & 0xE0U) == 0xC0U) {
+
+                length = 2;
+
             }
 
-            std::string result;
 
-            for (const auto& address : addresses) {
-        
-                if (!result.empty()) {
-        
-                    result += ", ";
-        
-                }
+            if (used >= width) {
 
-                result += address;
+                break;
+
+            }
+
+
+            result.append(value.substr(i, length));
+
+            i += length;
+
+            ++used;
+
+        }
+
+        if (used < width) {
+
+            result.append(width - used, ' ');
+
         }
 
         return result;
-    
-    }*/
+    }
+
 
     [[nodiscard]] std::string formatBytes(double bytes) {
 
         constexpr double unit = 1024.0;
-        const char* suffixes[] = {"B", "KB", "MB", "GB", "TB"};
+
+        constexpr std::array<std::string_view, 5> suffixes{
+
+            "B", "KB", "MB", "GB", "TB"
+
+        };
+
 
         std::size_t index = 0;
 
-        while (bytes >= unit && index < 4) {
-        
+
+        while (bytes >= unit && index < suffixes.size() - 1) {
+
             bytes /= unit;
+
             ++index;
-    
+
         }
+
 
         std::ostringstream output;
 
         output << std::fixed << std::setprecision(index == 0 ? 0 : 2) << bytes << ' ' << suffixes[index];
 
         return output.str();
+
     }
+
 
     [[nodiscard]] std::string formatRate(double bytesPerSecond) {
+
         return formatBytes(bytesPerSecond) + "/s";
+
     }
 
-    [[nodiscard]] std::string joinAddresses(const std::vector<std::string>& addresses) {
-    
-        if (addresses.empty()) {    
-    
-            return "none";
-    
+
+    [[nodiscard]] std::string getHostname() {
+
+        std::array<char, 256> hostname{};
+
+
+        if (gethostname(hostname.data(), hostname.size() - 1) != 0) {
+
+            return "unknown";
+
         }
+
+        return hostname.data();
+
+    }
+
+
+    [[nodiscard]] std::string getUptime() {
+
+        std::ifstream file("/proc/uptime");
+
+
+        double seconds = 0.0;
+
+        if (!(file >> seconds)) {
+
+            return "unknown";
+
+        }
+
+
+        const auto total = static_cast<std::uint64_t>(seconds);
+
+
+        const auto hours = total / 3600;
+
+        const auto minutes = (total % 3600) / 60;
+
+        const auto remainingSeconds = total % 60;
+
+
+        std::ostringstream output;
+
+        output << std::setfill('0') << std::setw(2) << hours << ':' << std::setw(2) << minutes << ':' << std::setw(2) << remainingSeconds;
+
+        return output.str();
+
+    }
+
+
+    [[nodiscard]] std::size_t getTerminalWidth() {
+
+        winsize size{};
+
+        if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) == 0 && size.ws_col > 0) {
+
+            return size.ws_col;
+
+        }
+
+        return 120;
+
+    }
+
+
+    [[nodiscard]] std::string firstAddress(const NetworkInterfaceInfo& interface) {
+
+        if (!interface.ipv4Addresses.empty()) {
+
+            return interface.ipv4Addresses.front();
+
+        }
+
+        if (!interface.ipv6Addresses.empty()) {
+
+            return interface.ipv6Addresses.front();
+
+        }
+
+        return "No address";
+
+    }
+
+
+    [[nodiscard]] std::string interfaceSpeed(const NetworkInterfaceInfo& interface) {
+
+        if (!interface.speedMbps.has_value()) {
+
+            return "speed unknown";
+
+        }
+
+        return std::to_string(*interface.speedMbps) + " Mbps";
+
+    }
+
+
+    [[nodiscard]] std::string makeSparkline(const std::deque<TrafficRate>& history, bool download) {
+    
+        constexpr std::array<std::string_view, 8> bars{
+    
+            "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"
+    
+        };
+
+
+        if (history.empty()) {
+
+            return "Waiting for samples...";
+
+        }
+
+
+        double maximum = 0.0;
+
+
+        for (const auto& sample : history) {
+
+            maximum = std::max(maximum, sample.rxBytesPerSecond);
+
+            maximum = std::max(maximum, sample.txBytesPerSecond);
+
+        }
+
 
         std::string result;
 
 
-        for (const auto& address : addresses) {
+        for (const auto& sample : history) {
 
-            if (!result.empty()) {
+            const double value = download ? sample.rxBytesPerSecond : sample.txBytesPerSecond;
 
-                result += ", ";
+            std::size_t index = 0;
+
+            if (maximum > 0.0) {
+
+                const double ratio = std::clamp(value / maximum, 0.0, 1.0);
+
+                index = static_cast<std::size_t>(ratio * 7.0);
 
             }
 
-
-            result += address;
+            result += bars[index];
 
         }
 
         return result;
     }
 
-    [[nodiscard]] std::string makeBar(double value, double maximum) {
-    
-        constexpr std::size_t width = 24;
 
-        std::size_t filled = 0;
+    [[nodiscard]] std::string makePanelTop(std::string_view title, std::size_t width) {
+    
+        std::string result = "┌─ ";
+    
+        result += title;
+    
+        result += ' ';
 
-        if (maximum > 0.0) {
+        const std::size_t used = visibleWidth(result) + 1;
+
+        if (width > used) {
+
+            for (std::size_t i = used; i < width; ++i) {
+
+                result += "─";
+
+            }
+
+        }
+
+        result += "┐";
+
+        return result;
+    }
+
+    [[nodiscard]] std::string makePanelBottom(std::size_t width) {
     
-            const double ratio = std::clamp(value / maximum, 0.0, 1.0);
+        std::string result = "└";
+
+        if (width > 2) {
+
+            for (std::size_t i = 0; i < width - 2; ++i) {
+
+                result += "─";
+
+            }
+
+        }
+
+        result += "┘";
+
+        return result;
+
+    }
+
+    void drawPanelPair(std::string_view leftTitle, const std::vector<std::string>& leftRows, std::size_t leftWidth, std::string_view rightTitle, const std::vector<std::string>& rightRows, std::size_t rightWidth, const std::vector<bool>& leftAccent = {}) {
+        
+        std::cout << red << makePanelTop(leftTitle, leftWidth) << "  " << makePanelTop(rightTitle, rightWidth) << reset << '\n';
+
+        const std::size_t rowCount = std::max(leftRows.size(), rightRows.size());
+
+        for (std::size_t i = 0; i < rowCount; ++i) {
     
-            filled = static_cast<std::size_t>(ratio * width);
+            const std::string left = i < leftRows.size() ? leftRows[i] : "";
     
+            const std::string right = i < rightRows.size() ? rightRows[i] : "";
+
+
+            const bool accent = i < leftAccent.size() && leftAccent[i];
+
+            std::cout << red << "│ " << reset << (accent ? red : white) << fit(left, leftWidth - 4) << reset << red << " │  │ " << reset << white << fit(right, rightWidth - 4) << reset << red << " │" << reset << '\n';
+
+        }
+
+        std::cout << red << makePanelBottom(leftWidth) << "  " << makePanelBottom(rightWidth) << reset << '\n';
+    }   
+
+    void drawPanel( std::string_view title, const std::vector<std::string>& rows, std::size_t width) {
+   
+        std::cout << red << makePanelTop(title, width) << reset << '\n';
+
+
+        for (const auto& row : rows) {
+
+            std::cout << red << "│ " << reset << white << fit(row, width - 4) << reset << red << " │" << reset << '\n';
+
+        }
+
+        std::cout << red << makePanelBottom(width) << reset << '\n';
+    }
+
+    void renderHeader(std::size_t width, std::string_view status) {
+    
+        constexpr std::size_t logoWidth = 37;
+    
+        const std::size_t rightWidth = width > logoWidth + 2 ? width - logoWidth - 2: 30;
+
+        const std::array<std::string_view, 6> logo{
+            " ██████╗ ███████╗ █████╗ ██████╗",
+            " ██╔══██╗██╔════╝██╔══██╗██╔══██╗",
+            " ██║  ██║█████╗  ███████║██║  ██║",
+            " ██║  ██║██╔══╝  ██╔══██║██║  ██║",
+            " ██████╔╝███████╗██║  ██║██████╔╝",
+            " ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═════╝"
+        };
+
+        const std::array<std::string, 6> info{
+    
+            "DEAD.NET / NETWORK MONITOR",
+    
+            "SYSTEM STATUS: " + std::string(status),
+    
+            "────────────────────────────────",
+    
+            "HOST: " + getHostname(),
+    
+            "UPTIME: " + getUptime(),
+    
+            ""
+        };
+
+        for (std::size_t i = 0; i < logo.size(); ++i) {
+    
+            std::cout << white << fit(logo[i], logoWidth) << reset << "  ";
+
+
+            if (i == 0) {
+
+                std::cout << red;
+
+            } else if (i == 1) {
+
+                std::cout << (status == "OPERATIONAL" ? white : red);
+
+            } else {
+
+                std::cout << gray;
+
+            }
+
+
+            std::cout << fit(info[i], rightWidth) << reset << '\n';
         }
 
 
-        return std::string(filled, '#') + std::string(width - filled, ' ');
+        std::cout << '\n';
     }
 
 
-    void drawGraph(const std::deque<TrafficRate>& history) {
+    [[nodiscard]] std::vector<std::string> makeInterfaceRows( const std::vector<NetworkInterfaceInfo>& interfaces, std::size_t selected, std::vector<bool>& accents) {
 
-        if (history.empty()) {
+        std::vector<std::string> rows;
 
-            return;
+
+        for (std::size_t i = 0; i < interfaces.size(); ++i) {
+
+            const auto& interface = interfaces[i];
+
+            const bool active = i == selected;
+
+            const std::string marker = active ? "● " : "○ ";
+
+            const std::string state = interface.isUp ? "UP" : "DOWN";
+
+
+            std::ostringstream line;
+
+            line << marker << std::left << std::setw(15) << interface.name << std::setw(12) << LinuxInterfaceCollector::toString(interface.kind) << state;
+
+
+            rows.push_back(line.str());
+
+            accents.push_back(active);
+
+
+            rows.push_back("  " + firstAddress(interface) + "    " + interfaceSpeed(interface));
+
+            accents.push_back(false);
+        }
+
+
+        if (rows.empty()) {
+
+            rows.emplace_back("No network interfaces found.");
+
+            accents.push_back(false);
 
         }
 
-        double maximum = 0.0;
-
-
-        for (const auto& sample : history) {
-    
-            maximum = std::max(maximum, sample.rxBytesPerSecond);
-    
-            maximum = std::max(maximum, sample.txBytesPerSecond);
-    
-        }
-
-        std::cout << red << "\nTRAFFIC HISTORY\n" << reset;
-
-
-        for (const auto& sample : history) {
-
-            std::cout << " RX [" << red << makeBar(sample.rxBytesPerSecond, maximum) << reset << "] " << formatRate(sample.rxBytesPerSecond) << '\n';
-
-            std::cout << " TX [" << white << makeBar(sample.txBytesPerSecond, maximum) << reset << "] " << formatRate(sample.txBytesPerSecond) << '\n';
-        }
+        return rows;
     }
 
-    void render(const std::vector<NetworkInterfaceInfo>& interfaces, std::size_t selected, const std::optional<TrafficSnapshot>& traffic, const std::deque<TrafficRate>& history)  {
+
+    [[nodiscard]] std::vector<std::string> makeTrafficRows(const std::optional<TrafficSnapshot>& traffic, const std::deque<TrafficRate>& history) {
+
+        std::vector<std::string> rows;
+
+
+        if (!traffic.has_value()) {
+
+            rows.emplace_back("Traffic counters unavailable.");
+
+            return rows;
+
+        }
+
+
+        rows.push_back("DOWNLOAD       " + formatRate(traffic->rate.rxBytesPerSecond));
+        rows.push_back("UPLOAD         " + formatRate(traffic->rate.txBytesPerSecond));
+        rows.emplace_back("");
+        rows.emplace_back("LIVE GRAPH");
+        rows.push_back("RX  " + makeSparkline(history, true));
+        rows.push_back("TX  " + makeSparkline(history, false));
+
+
+        if (!traffic->rateAvailable) {
+
+            rows.emplace_back("Waiting for the next sample...");
+
+        }
+
+
+        return rows;
+    }
+
+
+    [[nodiscard]] std::vector<std::string> makeRouteRows(const std::optional<std::vector<NetworkRoute>>& routes) {
+
+        std::vector<std::string> rows;
+
+
+        std::ostringstream header;
+
+        header << std::left << std::setw(23) << "DESTINATION" << std::setw(23) << "GATEWAY" << std::setw(15) << "INTERFACE" << std::setw(8) << "METRIC";
+
+        rows.push_back(header.str());
+
+
+        if (!routes.has_value()) {
+
+            rows.emplace_back("Unable to read routing table.");
+
+            return rows;
+
+        }
+
+
+        auto sorted = *routes;
+
+
+        std::stable_sort(sorted.begin(), sorted.end(),
+
+            [](const NetworkRoute& a, const NetworkRoute& b) {
+    
+                if (a.isDefault != b.isDefault) {
+    
+                    return a.isDefault;
+    
+                }
+
+
+                return a.metric < b.metric;
+
+            });
+
+
+            if (sorted.empty()) {
+
+                rows.emplace_back("No routes available.");
+
+                return rows;
+
+            }
+
+            constexpr std::size_t maxDisplayedRoutes = 8;
+
+
+            for (std::size_t i = 0; i < std::min(sorted.size(), maxDisplayedRoutes); ++i) {
+
+                const auto& route = sorted[i];
+
+
+                const std::string destination = route.isDefault ? (route.family == RouteAddressFamily::IPv4 ? "0.0.0.0/0" : "::/0") : route.destination + "/" + std::to_string(route.prefixLength);
+
+
+                const std::string gateway = route.isGateway ? route.gateway : "-";
+
+
+                std::ostringstream line;
+
+                line << std::left << std::setw(23) << destination << std::setw(23) << gateway << std::setw(15) << route.interfaceName << std::setw(8) << route.metric;
+
+            rows.push_back(line.str());
+        }
+
+        if (sorted.size() > maxDisplayedRoutes) {
+    
+            rows.emplace_back("...");
+    
+        }
+
+        return rows;
+    }
+
+    void render(const std::vector<NetworkInterfaceInfo>& interfaces, std::size_t selected, const std::optional<TrafficSnapshot>& traffic, const std::deque<TrafficRate>& history, const std::optional<std::vector<NetworkRoute>>& routes, bool collectionAvailable) {
+
         std::cout << "\033[2J\033[H";
 
-        std::cout << red
-                  << "============================================================\n"
-                  << "                       DEAD.NET CLI\n"
-                  << "============================================================\n"
-                  << reset;
 
-        if (interfaces.empty()) {
-            std::cout << "\nNo network interfaces found.\n";
-            return;
-        }
+        const std::size_t terminalWidth = getTerminalWidth();
 
-        const auto& interface = interfaces[selected];
-
-        std::cout << white << "\nNETWORK INTERFACE\n" << reset;
-
-        std::cout << " Name:       " << red << interface.name << reset << '\n';
-        std::cout << " Type:       " << LinuxInterfaceCollector::toString(interface.kind) << '\n';
-        std::cout << " State:      " << interface.state << '\n';
-        std::cout << " MAC:        " << interface.macAddress << '\n';
-        std::cout << " MTU:        " << interface.mtu << '\n';
-
-        if (interface.speedMbps.has_value()) {
-    
-            std::cout << " Link speed: " << *interface.speedMbps << " Mbps\n";
-    
-        } else {
-    
-            std::cout << " Link speed: unknown\n";
-    
-        }
-
-        std::cout << " IPv4:       " << joinAddresses(interface.ipv4Addresses) << '\n';
-        std::cout << " IPv6:       " << joinAddresses(interface.ipv6Addresses) << '\n';
-
-        std::cout << "\n" << white << "INTERFACE STATUS\n" << reset;
-        std::cout << " UP:         " << (interface.isUp ? "yes" : "no") << '\n';
-        std::cout << " RUNNING:    " << (interface.isRunning ? "yes" : "no") << '\n';
-
-        std::cout << "\n" << white << "TRAFFIC\n" << reset;
-
-        if (traffic.has_value()) {
-    
-            const auto& counters = traffic->counters;
-    
-            const auto& rate = traffic->rate;
+        const std::size_t availableWidth = terminalWidth > 2 ? terminalWidth - 2 : 60;
 
 
-            std::cout << " Download:   " << red << formatRate(rate.rxBytesPerSecond) << reset << '\n';
+        const std::size_t width = std::max<std::size_t>(60, std::min<std::size_t>(availableWidth, 120));
 
-            std::cout << " Upload:     " << white << formatRate(rate.txBytesPerSecond) << reset << '\n';
 
-            std::cout << " RX total:   " << formatBytes(static_cast<double>(counters.rxBytes)) << '\n';
-            std::cout << " TX total:   " << formatBytes(static_cast<double>(counters.txBytes)) << '\n';
+        const std::string_view status = !collectionAvailable ? "DEGRADED" : (interfaces.empty() ? "NO INTERFACES" : "OPERATIONAL");
 
-            std::cout << " RX packets: " << counters.rxPackets << '\n';
-            std::cout << " TX packets: " << counters.txPackets << '\n';
+        renderHeader(width, status);
 
-            std::cout << " RX errors:  " << counters.rxErrors << '\n';
-            std::cout << " TX errors:  " << counters.txErrors << '\n';
 
-            std::cout << " RX dropped: " << counters.rxDropped << '\n';
-            std::cout << " TX dropped: " << counters.txDropped << '\n';
+        std::vector<bool> accents;
 
-            if (!traffic->rateAvailable) {
-    
-                std::cout << gray
-                          << "\n Waiting for the next sample to calculate speed..."
-                          << reset << '\n';
-            
-            }
+        const auto interfaceRows = makeInterfaceRows(interfaces, selected, accents);
+
+        const auto trafficRows = makeTrafficRows(traffic, history);
+
+
+        if (width >= 96) {
+
+            const std::size_t leftWidth = (width - 2) / 2;
+
+            const std::size_t rightWidth = width - leftWidth - 2;
+
+
+            drawPanelPair("NETWORK INTERFACES", interfaceRows, leftWidth, "LIVE TRAFFIC", trafficRows, rightWidth, accents);
     
         } else {
     
-            std::cout << red << " Unable to read traffic counters.\n" << reset;
+            drawPanel("NETWORK INTERFACES", interfaceRows, width);
+    
+            drawPanel("LIVE TRAFFIC", trafficRows, width);
     
         }
 
-        drawGraph(history);
+        std::cout << '\n';
 
-        std::cout << red
-                  << "\n============================================================\n"
-                  << reset;
+        drawPanel("ROUTING TABLE", makeRouteRows(routes), width);
 
-        std::cout << " Interface " << (selected + 1)
-                  << "/" << interfaces.size() << '\n';
 
-        std::cout << gray
-                  << " [q] Quit  [n] Next interface  [p] Previous interface  [r] Reset graph\n"
-                  << reset;
+        std::cout << '\n'
+                  << gray
+                  << "[Q] QUIT   [N/P] INTERFACE   [R] RESET GRAPH"
+                  << reset
+                  << '\n'
+              <<     std::flush;
 
-        std::cout << std::flush;
     }
 
 }
@@ -358,56 +667,62 @@ int main() {
 
     LinuxInterfaceCollector interfaceCollector;
     LinuxTrafficSampler trafficSampler;
+    LinuxRouteCollector routeCollector;
 
     std::deque<TrafficRate> history;
 
-    constexpr std::size_t maxHistory = 12;
+    constexpr std::size_t maxHistory = 24;
 
     std::size_t selectedInterface = 0;
+    std::size_t interfaceCount = 0;
 
     while (running != 0) {
+    
         const auto collected = interfaceCollector.collect();
 
-        if (!collected.has_value()) {
-            
-            std::cout << "\033[2J\033[H" << red << "Unable to collect network interfaces.\n" << reset << std::flush;
-        
-        } else {
-        
-            const auto& interfaces = *collected;
+        std::vector<NetworkInterfaceInfo> interfaces;
+        std::optional<TrafficSnapshot> traffic;
 
-            if (interfaces.empty()) {
+        if (collected.has_value()) {
 
-                render(interfaces, 0, std::nullopt, history);
+            interfaces = *collected;
+            interfaceCount = interfaces.size();
 
-            } else {
+            if (!interfaces.empty()) {
 
                 if (selectedInterface >= interfaces.size()) {
 
                     selectedInterface = 0;
-
                     trafficSampler.reset();
-
                     history.clear();
+
                 }
 
-                const auto& selected = interfaces[selectedInterface];
+                traffic = trafficSampler.sample(interfaces[selectedInterface].name);
 
-                const auto traffic = trafficSampler.sample(selected.name);
-
-                if (traffic.has_value()) {
+                if (traffic.has_value() && traffic->rateAvailable) {
 
                     history.push_back(traffic->rate);
 
                     if (history.size() > maxHistory) {
 
                         history.pop_front();
-                    }
-                }
 
-                render(interfaces, selectedInterface, traffic, history);
+                    }
+
+                }
             }
+        } else {
+
+            interfaceCount = 0;
+            trafficSampler.reset();
+            history.clear();
+
         }
+
+        const auto routes = routeCollector.collect();
+
+        render( interfaces, selectedInterface, traffic, history, routes, collected.has_value());
 
         pollfd input{};
         input.fd = STDIN_FILENO;
@@ -434,38 +749,41 @@ int main() {
             case 'q':
 
             case 'Q':
-
                 running = 0;
-
                 break;
 
-            
             case 'n':
-            
+
             case 'N':
-            
-                trafficSampler.reset();
-                history.clear();
-                ++selectedInterface;
+                if (interfaceCount > 0) {
+
+                    selectedInterface = (selectedInterface + 1) % interfaceCount;
+                    trafficSampler.reset();
+                    history.clear();
+
+                }
                 break;
 
             case 'p':
 
             case 'P':
 
-                trafficSampler.reset();
-                history.clear();
+                if (interfaceCount > 0) {
+    
+                    selectedInterface = selectedInterface == 0
+                        ? interfaceCount - 1
+                        : selectedInterface - 1;
 
-                if (selectedInterface > 0) {
-
-                    --selectedInterface;
+                    trafficSampler.reset();
+                    history.clear();
 
                 }
-
                 break;
 
             case 'r':
+
             case 'R':
+
                 trafficSampler.reset();
                 history.clear();
                 break;
