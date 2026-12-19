@@ -191,12 +191,6 @@ for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
     print(f"зона №{i} - {len(conclution_dead_zone)} измерение")
 
 
-
-
-
-    
-
-
 con.close()
 
 
@@ -289,3 +283,9 @@ con.close()
 # средняя загрузка - 26.1 mbps
 # средняя отдача - 15.3 mbps
 # средний пинг - 14.3 ms
+
+#  === МЕРТВЫЕ ЗОНЫ === 
+# всего зон - 3
+# зона №1 - 21 измерение
+# зона №2 - 21 измерение
+# зона №3 - 21 измерение
