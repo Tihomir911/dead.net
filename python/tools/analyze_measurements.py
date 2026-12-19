@@ -2,7 +2,7 @@ import sqlite3
 from pathlib import Path
 import sys
 
-print("DEAD.NET ANALYSIS")
+print("\n--- DEAD.NET ANALYSIS ---")
 
 connect = Path(__file__).resolve().parent
 database = connect / "test_deadnet_v2.db"
@@ -22,7 +22,7 @@ cursor = con.cursor()
 measurements_total = cursor.execute("SELECT COUNT (*) FROM measurements")
 measurements_total = measurements_total.fetchone()[0]
 
-print("==== ИЗМЕРЕНИЯ ====")
+print("\n==== ИЗМЕРЕНИЯ ====")
 print(f"всего измерений - {measurements_total}")
 
 
@@ -31,7 +31,7 @@ print("\n==== СОЕДИНЕНИЯ ====")
 
 succes_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE status =  'success'")
 succes_measurements = succes_measurements.fetchone()[0]
-print(f"успешные измерения - {succes_measurements}")
+print(f"\nуспешные измерения - {succes_measurements}")
 
 errors_measurements = cursor.execute("SELECT COUNT (*) FROM measurements WHERE status = 'error'")
 errors_measurements = errors_measurements.fetchone()[0]
@@ -54,7 +54,7 @@ if loading_speed is None:
     print("нет данных")
 else:
     loading_speed = round(loading_speed , 2)
-    print(f"средняя скорость загрузки - {loading_speed} Mbps")
+    print(f"\nсредняя скорость загрузки - {loading_speed} Mbps")
 
 ping_measurements = cursor.execute("SELECT AVG(ping_ms) FROM measurements")
 ping_measurements = ping_measurements.fetchone()[0]
@@ -171,35 +171,120 @@ for i in total_measurements:
         print(f"средняя загрузка - {round(i[4] , 1)} mbps")
         print(f"средняя отдача - {round(i[5] , 1)} mbps")
         print(f"средний пинг - {round(i[6] , 1)} ms")
+
+current_zone = []
+dead_zone = []
+print("\n === МЕРТВЫЕ ЗОНЫ === ")
+dead_zones = cursor.execute("SELECT session_id , latitude , longitude , measured_at , status FROM measurements ORDER BY measured_at ASC")
+dead_zones = dead_zones.fetchall()
+
+for i in dead_zones:
+    if i[4] == 'error':
+        current_zone.append(i)
+    if i[4] == 'success' and current_zone:
+        dead_zone.append(current_zone)
+        current_zone = []
     
+if current_zone:
+    dead_zone.append(current_zone)
+
+    
+
+    
+print(len(dead_zone))
+
+    
+
+
 con.close()
 
 
-#DEAD.NET ANALYSIS
-#==== ИЗМЕРЕНИЯ ====
-#всего измерений - 300
-#успешные измерения - 112
+# --- DEAD.NET ANALYSIS ---
 
-#==== СОЕДИНЕНИЯ ====
-#без соединения - 94
-#с ошибками - 94
+# ==== ИЗМЕРЕНИЯ ====
+# всего измерений - 300
 
-#=== СРЕДНИЕ ЗНАЧЕНИЯ СОЕДИНЕНИЯ ===
-#средняя скорость загрузки - 24.2 Mbps
-#средний пинг - 15.07 ms
+# ==== СОЕДИНЕНИЯ ====
 
-#средняя скорость отдачи - 14.72 Mbps
-#средний джиттер - 14.74 ms
-#средние потери пакетов - 2.47 %
+# успешные измерения - 237
+# без соединения - 63
+# процент соединений с интернетом - 79.0 %
+# процент соединений без интернета - 21.0 %
 
-#=== СТАТИСТИКА ПО ДАТАМ ===
+# === СРЕДНИЕ ЗНАЧЕНИЯ СОЕДИНЕНИЯ ===
 
-#2026-11-30 - 200 измерений
-#без соединения- 61 измерений
-#средняя скорость соединения - 25.16 Mbps
-#средняя скорость отдачи - 14.6Mbps
+# средняя скорость загрузки - 25.71 Mbps
+# средний пинг - 15.53 ms
 
-#2026-12-02 - 100 измерений
-#без соединения- 33 измерений
-#средняя скорость соединения - 22.08 Mbps
-#средняя скорость отдачи - 15.01Mbps 
+# средняя скорость отдачи - 14.92 Mbps
+# средний джиттер - 15.04 ms
+
+#  === МИНИМАЛЬНЫЕ И МАКСИМАЛЬНЫЕ ЗНАЧЕНИЯ ===
+
+#  === donwload === 
+# максимальная скорость загрузки - 49.95 mbps
+# минимальная скорость загрузки - 1.07 mbps
+
+#  === upload ===
+# максимальная скорость отдачи - 19.97 mbps
+# минимальная скорость отдачи - 10.03 mbps
+
+#  === ping ===
+# максимальный пинг - 30.0 ms
+# минимальный пинг - 1.0 ms
+# средние потери пакетов - 2.52 %
+
+# === СТАТИСТИКА ПО ДАТАМ ===
+
+# 2026-12-14 - 100 измерений
+# без соединения- 21 измерений
+# средняя скорость соединения - 24.96 Mbps
+# средняя скорость отдачи - 14.79Mbps
+
+# 2026-12-15 - 100 измерений
+# без соединения- 21 измерений
+# средняя скорость соединения - 25.74 Mbps
+# средняя скорость отдачи - 14.82Mbps
+
+# 2026-12-16 - 100 измерений
+# без соединения- 21 измерений
+# средняя скорость соединения - 26.44 Mbps
+# средняя скорость отдачи - 15.15Mbps
+
+#  === СТАТИСТИКА ПО ТИПАМ ПОДКЛЮЧЕНИЯ ===
+
+#  === Cellular ===
+# всего измерений - 63
+# успешных измерений - 47
+# ошибок - 16
+# процент успешных - 74.6%
+# средняя загрузка - 26.5 mbps
+# средняя отдача - 14.7 mbps
+# средний пинг - 16.7 ms
+
+#  === Ethernet ===
+# всего измерений - 73
+# успешных измерений - 61
+# ошибок - 12
+# процент успешных - 83.56%
+# средняя загрузка - 26.7 mbps
+# средняя отдача - 14.7 mbps
+# средний пинг - 15.5 ms
+
+#  === Unknown ===
+# всего измерений - 77
+# успешных измерений - 63
+# ошибок - 14
+# процент успешных - 81.82%
+# средняя загрузка - 23.8 mbps
+# средняя отдача - 14.9 mbps
+# средний пинг - 16.0 ms
+
+#  === WiFi ===
+# всего измерений - 87
+# успешных измерений - 66
+# ошибок - 21
+# процент успешных - 75.86%
+# средняя загрузка - 26.1 mbps
+# средняя отдача - 15.3 mbps
+# средний пинг - 14.3 ms
