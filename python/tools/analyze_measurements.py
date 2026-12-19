@@ -184,14 +184,15 @@ for i in dead_zones:
     if i[4] == 'success' and current_zone:
         dead_zone.append(current_zone)
         current_zone = []
-    
 if current_zone:
     dead_zone.append(current_zone)
+print(f"всего зон - {len(dead_zone)}")
+for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
+    print(f"зона №{i} - {len(conclution_dead_zone)} измерение")
 
-    
 
-    
-print(len(dead_zone))
+
+
 
     
 
