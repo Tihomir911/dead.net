@@ -2,6 +2,29 @@ import sqlite3
 from pathlib import Path
 import sys
 from datetime import datetime
+import math
+
+def haversine(start_lat , stop_lat , start_lon , stop_lon ):
+    
+    haversine_start_lat = math.radians(start_lat)
+    haversine_stop_lat = math.radians(stop_lat)
+
+    haversine_start_lon = math.radians(start_lon)
+    haversine_stop_lon = math.radians(stop_lon)
+    Earth = 6371000
+
+    latitude_haversine = haversine_stop_lat - haversine_start_lat
+    longitude_haversine = haversine_stop_lon - haversine_start_lon
+
+    auxiliary_significance = math.sin(latitude_haversine / 2)**2 + math.cos(haversine_start_lat) * math.cos(haversine_stop_lat) * math.sin(longitude_haversine / 2)**2
+
+    centre_angle = 2 * math.asin(math.sqrt(auxiliary_significance))
+
+    distance = Earth * centre_angle
+    return distance
+
+
+    
 
 print("\n--- DEAD.NET ANALYSIS ---")
 
@@ -199,7 +222,7 @@ print(f"всего зон - {len(dead_zone)}")
 for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
     first_time = datetime.fromisoformat(conclution_dead_zone[0][4])
     end_time = datetime.fromisoformat(conclution_dead_zone[-1][4])
-    all_time = round(end_time - first_time)
+    all_time = end_time - first_time
 
     not_found = "координаты ненайдены"
     
@@ -218,6 +241,14 @@ for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
         stop_coordinates = round(stop_lat , 6) , round(stop_lon , 6)
 
     print(f"зона №{i} - \n количество измерений - {len(conclution_dead_zone)} \n первое измерение - {conclution_dead_zone[0][4]} \n последнее измерение - {conclution_dead_zone[-1][4]} \n продолжительность измерения - {all_time.total_seconds() / 60} - минут \n начальные координаты - {start_coordinates} \n конечные координаты - {stop_coordinates}")
+
+
+
+print(haversine(0 , 0 , 0 , 0))
+print(haversine(0, 1 , 0 ,0)) 
+print(haversine(0 , 0 ,0 ,1))
+print(haversine(60 , 60 , 0 ,1))
+
 
 con.close()
 
