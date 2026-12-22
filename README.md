@@ -872,6 +872,24 @@ The assistant is designed to provide context and recommendations while keeping t
 
 The assistant should avoid presenting incomplete system information as certainty. Where an operating system restricts access to scan results or network details, the interface must communicate that limitation rather than imply that every nearby network can always be inspected.
 
+### Decision Flow and User Control
+
+```mermaid
+flowchart TD
+    A["Wi-Fi information available from OS"] --> B["Collect permitted network details"]
+    B --> C["Assess available quality indicators"]
+    C --> D["Apply user preferences"]
+    D --> E["Evaluate network trust context"]
+    E --> F["Present status and recommendation"]
+    F --> G{"User chooses to switch?"}
+    G -->|Yes| H["Request OS-supported connection action"]
+    G -->|No| I["Keep current connection"]
+    H --> J["Show resulting connection status"]
+    I --> J
+```
+
+Recommendations do not silently override the user's choice. Connection changes must use supported operating-system mechanisms and respect any required system confirmation.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
