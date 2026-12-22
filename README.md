@@ -199,120 +199,29 @@ The Python map is a development prototype, not the final mobile interface. It pr
 
 ## Linux CLI
 
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
+The repository also contains a native Linux command-line application, built as a separate CMake target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
 
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
+The terminal interface refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
 
-## Linux CLI
-
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
-
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
-
-### Linux CLI — Current Capabilities
+### Current Capabilities
 
 | Area | Information |
 |---|---|
-| Host status | Hostname, uptime and overall collection status |
+| Host status | Hostname, uptime and collection status |
 | Network interfaces | Interface name, type, link state, available IP address and reported link speed |
 | Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
+| Traffic history | A short rolling RX/TX graph built from recent samples |
 | Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
 
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
+The interface collector also models MAC addresses, IPv4/IPv6 addresses, MTU and link-speed data where exposed by Linux. The traffic sampler calculates RX/TX rates from interface counters. Changing the selected interface or resetting the graph clears the previous sample history.
 
-## Linux CLI
+The routing collector reads Linux IPv4 and IPv6 routing tables, including destination prefixes, gateways, interface names, metrics and default-route information. A separate network-information collector combines interface and gateway data with the hostname and DNS server entries parsed from the resolver configuration. Some collector data is available as a module even when it is not yet surfaced in the current terminal panels.
 
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
-
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
-
-### Linux CLI — Current Capabilities
-
-| Area | Information |
-|---|---|
-| Host status | Hostname, uptime and overall collection status |
-| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
-| Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
-| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
-
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
-
-### Interface and Traffic Monitoring
-
-The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
-
-The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
-
-## Linux CLI
-
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
-
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
-
-### Linux CLI — Current Capabilities
-
-| Area | Information |
-|---|---|
-| Host status | Hostname, uptime and overall collection status |
-| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
-| Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
-| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
-
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
-
-### Interface and Traffic Monitoring
-
-The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
-
-The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
-
-### Routing and Network Information
-
-The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares route entries containing destination prefixes, gateways, interface names, metrics and default-route information. The terminal view prioritizes default routes and limits the number of displayed rows to keep the layout readable.
-
-A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
-
-## Linux CLI
-
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
-
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
-
-### Linux CLI — Current Capabilities
-
-| Area | Information |
-|---|---|
-| Host status | Hostname, uptime and overall collection status |
-| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
-| Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
-| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
-
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
-
-### Interface and Traffic Monitoring
-
-The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
-
-The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
-
-### Routing and Network Information
-
-The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares route entries containing destination prefixes, gateways, interface names, metrics and default-route information. The terminal view prioritizes default routes and limits the number of displayed rows to keep the layout readable.
-
-A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
-
-### Linux CLI — Runtime Layout
-
-The terminal layout is split into focused panels. The header shows host identity and uptime; the main area presents interface and traffic information; the routing panel provides a compact view of the active routes.
+### Runtime Layout
 
 ```mermaid
 flowchart TB
-    A["Linux host"]
-    A --> B["Interface collector"]
+    A["Linux host"] --> B["Interface collector"]
     A --> C["Traffic sampler"]
     A --> D["Route collector"]
     A --> E["Network information collector"]
@@ -320,62 +229,11 @@ flowchart TB
     C --> F
     D --> F
     E --> F
-    F --> G["Live interface and traffic panels"]
+    F --> G["Interface and live traffic panels"]
     F --> H["Routing table panel"]
 ```
 
-The collectors are kept separate from terminal rendering so that system data acquisition and presentation can evolve independently.
-
-## Linux CLI
-
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
-
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
-
-### Linux CLI — Current Capabilities
-
-| Area | Information |
-|---|---|
-| Host status | Hostname, uptime and overall collection status |
-| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
-| Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
-| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
-
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
-
-### Interface and Traffic Monitoring
-
-The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
-
-The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
-
-### Routing and Network Information
-
-The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares route entries containing destination prefixes, gateways, interface names, metrics and default-route information. The terminal view prioritizes default routes and limits the number of displayed rows to keep the layout readable.
-
-A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
-
-### Linux CLI — Runtime Layout
-
-The terminal layout is split into focused panels. The header shows host identity and uptime; the main area presents interface and traffic information; the routing panel provides a compact view of the active routes.
-
-```mermaid
-flowchart TB
-    A["Linux host"]
-    A --> B["Interface collector"]
-    A --> C["Traffic sampler"]
-    A --> D["Route collector"]
-    A --> E["Network information collector"]
-    B --> F["Terminal UI"]
-    C --> F
-    D --> F
-    E --> F
-    F --> G["Live interface and traffic panels"]
-    F --> H["Routing table panel"]
-```
-
-The collectors are kept separate from terminal rendering so that system data acquisition and presentation can evolve independently.
+The collectors are separated from terminal rendering so that system data acquisition and presentation can evolve independently.
 
 ### Controls
 
@@ -386,261 +244,28 @@ The collectors are kept separate from terminal rendering so that system data acq
 | `R` | Reset the traffic graph and sampling history |
 | `Q` | Exit the application |
 
-The application expects an interactive terminal. It handles the interrupt signal and exits the terminal loop when the user requests to quit.
+The application expects an interactive terminal and handles the interrupt signal for a clean exit.
 
-## Linux CLI
+### Build and Run
 
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
-
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
-
-### Linux CLI — Current Capabilities
-
-| Area | Information |
-|---|---|
-| Host status | Hostname, uptime and overall collection status |
-| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
-| Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
-| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
-
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
-
-### Interface and Traffic Monitoring
-
-The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
-
-The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
-
-### Routing and Network Information
-
-The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares route entries containing destination prefixes, gateways, interface names, metrics and default-route information. The terminal view prioritizes default routes and limits the number of displayed rows to keep the layout readable.
-
-A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
-
-### Linux CLI — Runtime Layout
-
-The terminal layout is split into focused panels. The header shows host identity and uptime; the main area presents interface and traffic information; the routing panel provides a compact view of the active routes.
-
-```mermaid
-flowchart TB
-    A["Linux host"]
-    A --> B["Interface collector"]
-    A --> C["Traffic sampler"]
-    A --> D["Route collector"]
-    A --> E["Network information collector"]
-    B --> F["Terminal UI"]
-    C --> F
-    D --> F
-    E --> F
-    F --> G["Live interface and traffic panels"]
-    F --> H["Routing table panel"]
-```
-
-The collectors are kept separate from terminal rendering so that system data acquisition and presentation can evolve independently.
-
-### Controls
-
-| Key | Action |
-|:---:|---|
-| `N` | Select the next network interface |
-| `P` | Select the previous network interface |
-| `R` | Reset the traffic graph and sampling history |
-| `Q` | Exit the application |
-
-The application expects an interactive terminal. It handles the interrupt signal and exits the terminal loop when the user requests to quit.
-
-### Build and Run the Linux CLI
-
-The Linux CLI is included by the top-level CMake configuration only when the target system is Linux. The repository provides Debug and Release presets.
+The top-level CMake configuration includes the Linux CLI only when the target system is Linux. The repository provides Debug and Release presets.
 
 ```bash
 cmake --preset debug
 cmake --build --preset debug
 ./build/debug/apps/linux-cli/deadnet
-```
-
-To run the configured test suite:
-
-```bash
 ctest --preset debug
 ```
 
-The exact executable location follows the CMake binary directory and generator configuration. A C++20-compatible compiler and CMake 3.21 or newer are required by the project configuration.
-
-## Linux CLI
-
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
-
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
-
-### Linux CLI — Current Capabilities
-
-| Area | Information |
-|---|---|
-| Host status | Hostname, uptime and overall collection status |
-| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
-| Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
-| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
-
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
-
-### Interface and Traffic Monitoring
-
-The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
-
-The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
-
-### Routing and Network Information
-
-The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares route entries containing destination prefixes, gateways, interface names, metrics and default-route information. The terminal view prioritizes default routes and limits the number of displayed rows to keep the layout readable.
-
-A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
-
-### Linux CLI — Runtime Layout
-
-The terminal layout is split into focused panels. The header shows host identity and uptime; the main area presents interface and traffic information; the routing panel provides a compact view of the active routes.
-
-```mermaid
-flowchart TB
-    A["Linux host"]
-    A --> B["Interface collector"]
-    A --> C["Traffic sampler"]
-    A --> D["Route collector"]
-    A --> E["Network information collector"]
-    B --> F["Terminal UI"]
-    C --> F
-    D --> F
-    E --> F
-    F --> G["Live interface and traffic panels"]
-    F --> H["Routing table panel"]
-```
-
-The collectors are kept separate from terminal rendering so that system data acquisition and presentation can evolve independently.
-
-### Controls
-
-| Key | Action |
-|:---:|---|
-| `N` | Select the next network interface |
-| `P` | Select the previous network interface |
-| `R` | Reset the traffic graph and sampling history |
-| `Q` | Exit the application |
-
-The application expects an interactive terminal. It handles the interrupt signal and exits the terminal loop when the user requests to quit.
-
-### Build and Run the Linux CLI
-
-The Linux CLI is included by the top-level CMake configuration only when the target system is Linux. The repository provides Debug and Release presets.
-
-```bash
-cmake --preset debug
-cmake --build --preset debug
-./build/debug/apps/linux-cli/deadnet
-```
-
-To run the configured test suite:
-
-```bash
-ctest --preset debug
-```
-
-The exact executable location follows the CMake binary directory and generator configuration. A C++20-compatible compiler and CMake 3.21 or newer are required by the project configuration.
+The project uses C++20 and requires CMake 3.21 or newer.
 
 ## Smart Wi-Fi Assistant
 
-The mobile product direction also includes a Smart Wi-Fi Assistant: a set of features intended to help users understand nearby Wi-Fi networks, evaluate connection conditions and make more informed network choices. This functionality belongs to the Android and iOS applications and their platform-specific system adapters; it is separate from the Linux terminal application described above.
+The mobile product direction also includes a Smart Wi-Fi Assistant: a set of features intended to help users understand available Wi-Fi networks, evaluate connection conditions and make more informed network choices. This functionality belongs to the Android and iOS applications and their platform-specific system adapters; it is separate from the Linux terminal application.
 
 The assistant is designed to provide context and recommendations while keeping the user in control of connection changes. Actual scanning and connection-management capabilities depend on the operating system, device permissions and platform APIs.
 
-## Linux CLI
-
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
-
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
-
-### Linux CLI — Current Capabilities
-
-| Area | Information |
-|---|---|
-| Host status | Hostname, uptime and overall collection status |
-| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
-| Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
-| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
-
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
-
-### Interface and Traffic Monitoring
-
-The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
-
-The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
-
-### Routing and Network Information
-
-The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares route entries containing destination prefixes, gateways, interface names, metrics and default-route information. The terminal view prioritizes default routes and limits the number of displayed rows to keep the layout readable.
-
-A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
-
-### Linux CLI — Runtime Layout
-
-The terminal layout is split into focused panels. The header shows host identity and uptime; the main area presents interface and traffic information; the routing panel provides a compact view of the active routes.
-
-```mermaid
-flowchart TB
-    A["Linux host"]
-    A --> B["Interface collector"]
-    A --> C["Traffic sampler"]
-    A --> D["Route collector"]
-    A --> E["Network information collector"]
-    B --> F["Terminal UI"]
-    C --> F
-    D --> F
-    E --> F
-    F --> G["Live interface and traffic panels"]
-    F --> H["Routing table panel"]
-```
-
-The collectors are kept separate from terminal rendering so that system data acquisition and presentation can evolve independently.
-
-### Controls
-
-| Key | Action |
-|:---:|---|
-| `N` | Select the next network interface |
-| `P` | Select the previous network interface |
-| `R` | Reset the traffic graph and sampling history |
-| `Q` | Exit the application |
-
-The application expects an interactive terminal. It handles the interrupt signal and exits the terminal loop when the user requests to quit.
-
-### Build and Run the Linux CLI
-
-The Linux CLI is included by the top-level CMake configuration only when the target system is Linux. The repository provides Debug and Release presets.
-
-```bash
-cmake --preset debug
-cmake --build --preset debug
-./build/debug/apps/linux-cli/deadnet
-```
-
-To run the configured test suite:
-
-```bash
-ctest --preset debug
-```
-
-The exact executable location follows the CMake binary directory and generator configuration. A C++20-compatible compiler and CMake 3.21 or newer are required by the project configuration.
-
-## Smart Wi-Fi Assistant
-
-The mobile product direction also includes a Smart Wi-Fi Assistant: a set of features intended to help users understand nearby Wi-Fi networks, evaluate connection conditions and make more informed network choices. This functionality belongs to the Android and iOS applications and their platform-specific system adapters; it is separate from the Linux terminal application described above.
-
-The assistant is designed to provide context and recommendations while keeping the user in control of connection changes. Actual scanning and connection-management capabilities depend on the operating system, device permissions and platform APIs.
-
-### Smart Wi-Fi — Planned Capabilities
+### Planned Capabilities
 
 | Capability | Purpose |
 |---|---|
@@ -652,107 +277,7 @@ The assistant is designed to provide context and recommendations while keeping t
 | Connection status | Explain the current connection and the information available about it |
 | Battery-aware scanning | Adapt scan activity to platform limits and resource considerations |
 
-The assistant should avoid presenting incomplete system information as certainty. Where an operating system restricts access to scan results or network details, the interface must communicate that limitation rather than imply that every nearby network can always be inspected.
-
-## Linux CLI
-
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
-
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
-
-### Linux CLI — Current Capabilities
-
-| Area | Information |
-|---|---|
-| Host status | Hostname, uptime and overall collection status |
-| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
-| Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
-| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
-
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
-
-### Interface and Traffic Monitoring
-
-The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
-
-The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
-
-### Routing and Network Information
-
-The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares route entries containing destination prefixes, gateways, interface names, metrics and default-route information. The terminal view prioritizes default routes and limits the number of displayed rows to keep the layout readable.
-
-A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
-
-### Linux CLI — Runtime Layout
-
-The terminal layout is split into focused panels. The header shows host identity and uptime; the main area presents interface and traffic information; the routing panel provides a compact view of the active routes.
-
-```mermaid
-flowchart TB
-    A["Linux host"]
-    A --> B["Interface collector"]
-    A --> C["Traffic sampler"]
-    A --> D["Route collector"]
-    A --> E["Network information collector"]
-    B --> F["Terminal UI"]
-    C --> F
-    D --> F
-    E --> F
-    F --> G["Live interface and traffic panels"]
-    F --> H["Routing table panel"]
-```
-
-The collectors are kept separate from terminal rendering so that system data acquisition and presentation can evolve independently.
-
-### Controls
-
-| Key | Action |
-|:---:|---|
-| `N` | Select the next network interface |
-| `P` | Select the previous network interface |
-| `R` | Reset the traffic graph and sampling history |
-| `Q` | Exit the application |
-
-The application expects an interactive terminal. It handles the interrupt signal and exits the terminal loop when the user requests to quit.
-
-### Build and Run the Linux CLI
-
-The Linux CLI is included by the top-level CMake configuration only when the target system is Linux. The repository provides Debug and Release presets.
-
-```bash
-cmake --preset debug
-cmake --build --preset debug
-./build/debug/apps/linux-cli/deadnet
-```
-
-To run the configured test suite:
-
-```bash
-ctest --preset debug
-```
-
-The exact executable location follows the CMake binary directory and generator configuration. A C++20-compatible compiler and CMake 3.21 or newer are required by the project configuration.
-
-## Smart Wi-Fi Assistant
-
-The mobile product direction also includes a Smart Wi-Fi Assistant: a set of features intended to help users understand nearby Wi-Fi networks, evaluate connection conditions and make more informed network choices. This functionality belongs to the Android and iOS applications and their platform-specific system adapters; it is separate from the Linux terminal application described above.
-
-The assistant is designed to provide context and recommendations while keeping the user in control of connection changes. Actual scanning and connection-management capabilities depend on the operating system, device permissions and platform APIs.
-
-### Smart Wi-Fi — Planned Capabilities
-
-| Capability | Purpose |
-|---|---|
-| Wi-Fi discovery | Present networks and connection information made available by the operating system |
-| Connection quality assessment | Combine available signal and connection indicators into an understandable quality estimate |
-| Network trust assessment | Help distinguish familiar or preferred networks from networks that require additional attention |
-| Intelligent network choice | Recommend a suitable available network using quality and user preferences |
-| Preferred networks | Let users define networks they recognize and prefer |
-| Connection status | Explain the current connection and the information available about it |
-| Battery-aware scanning | Adapt scan activity to platform limits and resource considerations |
-
-The assistant should avoid presenting incomplete system information as certainty. Where an operating system restricts access to scan results or network details, the interface must communicate that limitation rather than imply that every nearby network can always be inspected.
+Where an operating system restricts access to scan results or network details, the interface must communicate that limitation rather than imply that every nearby network can always be inspected.
 
 ### Decision Flow and User Control
 
@@ -772,123 +297,24 @@ flowchart TD
 
 Recommendations do not silently override the user's choice. Connection changes must use supported operating-system mechanisms and respect any required system confirmation.
 
-## Linux CLI
+### Privacy and Platform Restrictions
 
-The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
+Wi-Fi credentials are not intended to be stored in the application's ordinary SQLite data. Where credentials are managed by the operating system, the application should rely on the platform's secure credential facilities rather than create its own password store.
 
-The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
+Android and iOS expose different Wi-Fi scanning and connection-management APIs. The assistant must therefore use native adapters and gracefully handle unavailable data, permission denial and operating-system restrictions. It must not bypass system consent, captive-portal flows or platform security controls.
 
-### Linux CLI — Current Capabilities
-
-| Area | Information |
-|---|---|
-| Host status | Hostname, uptime and overall collection status |
-| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
-| Live traffic | Current download and upload rates for the selected interface |
-| Traffic history | A short rolling RX/TX sparkline built from recent samples |
-| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
-
-The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
-
-### Interface and Traffic Monitoring
-
-The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
-
-The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
-
-### Routing and Network Information
-
-The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares route entries containing destination prefixes, gateways, interface names, metrics and default-route information. The terminal view prioritizes default routes and limits the number of displayed rows to keep the layout readable.
-
-A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
-
-### Linux CLI — Runtime Layout
-
-The terminal layout is split into focused panels. The header shows host identity and uptime; the main area presents interface and traffic information; the routing panel provides a compact view of the active routes.
+Community Connectivity is a separate, opt-in direction for future development. It may support discovering nearby participating devices or voluntarily sharing internet access where the platform and user explicitly permit it. It is not part of an always-on or automatic sharing process, and it must not be presented as available in the initial local-first release until its platform behavior and privacy model are implemented and verified.
 
 ```mermaid
-flowchart TB
-    A["Linux host"]
-    A --> B["Interface collector"]
-    A --> C["Traffic sampler"]
-    A --> D["Route collector"]
-    A --> E["Network information collector"]
-    B --> F["Terminal UI"]
-    C --> F
-    D --> F
+flowchart LR
+    A["Android / iOS APIs"] --> B["Native Wi-Fi adapter"]
+    B --> C["Shared assistant logic"]
+    C --> D["Quality assessment"]
+    C --> E["Trust and preferences"]
+    D --> F["User-facing recommendation"]
     E --> F
-    F --> G["Live interface and traffic panels"]
-    F --> H["Routing table panel"]
+    F --> G["User-controlled action"]
 ```
-
-The collectors are kept separate from terminal rendering so that system data acquisition and presentation can evolve independently.
-
-### Controls
-
-| Key | Action |
-|:---:|---|
-| `N` | Select the next network interface |
-| `P` | Select the previous network interface |
-| `R` | Reset the traffic graph and sampling history |
-| `Q` | Exit the application |
-
-The application expects an interactive terminal. It handles the interrupt signal and exits the terminal loop when the user requests to quit.
-
-### Build and Run the Linux CLI
-
-The Linux CLI is included by the top-level CMake configuration only when the target system is Linux. The repository provides Debug and Release presets.
-
-```bash
-cmake --preset debug
-cmake --build --preset debug
-./build/debug/apps/linux-cli/deadnet
-```
-
-To run the configured test suite:
-
-```bash
-ctest --preset debug
-```
-
-A C++20-compatible compiler and CMake 3.21 or newer are required by the project configuration.
-
-## Smart Wi-Fi Assistant
-
-The mobile product direction also includes a Smart Wi-Fi Assistant: a set of features intended to help users understand nearby Wi-Fi networks, evaluate connection conditions and make more informed network choices. This functionality belongs to the Android and iOS applications and their platform-specific system adapters; it is separate from the Linux terminal application described above.
-
-The assistant is designed to provide context and recommendations while keeping the user in control of connection changes. Actual scanning and connection-management capabilities depend on the operating system, device permissions and platform APIs.
-
-### Smart Wi-Fi — Planned Capabilities
-
-| Capability | Purpose |
-|---|---|
-| Wi-Fi discovery | Present networks and connection information made available by the operating system |
-| Connection quality assessment | Combine available signal and connection indicators into an understandable quality estimate |
-| Network trust assessment | Help distinguish familiar or preferred networks from networks that require additional attention |
-| Intelligent network choice | Recommend a suitable available network using quality and user preferences |
-| Preferred networks | Let users define networks they recognize and prefer |
-| Connection status | Explain the current connection and the information available about it |
-| Battery-aware scanning | Adapt scan activity to platform limits and resource considerations |
-
-The assistant should avoid presenting incomplete system information as certainty. Where an operating system restricts access to scan results or network details, the interface must communicate that limitation rather than imply that every nearby network can always be inspected.
-
-### Decision Flow and User Control
-
-```mermaid
-flowchart TD
-    A["Wi-Fi information available from OS"] --> B["Collect permitted network details"]
-    B --> C["Assess available quality indicators"]
-    C --> D["Apply user preferences"]
-    D --> E["Evaluate network trust context"]
-    E --> F["Present status and recommendation"]
-    F --> G{"User chooses to switch?"}
-    G -->|Yes| H["Request OS-supported connection action"]
-    G -->|No| I["Keep current connection"]
-    H --> J["Show resulting connection status"]
-    I --> J
-```
-
-Recommendations do not silently override the user's choice. Connection changes must use supported operating-system mechanisms and respect any required system confirmation.
 
 ## Development Principles
 
