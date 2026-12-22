@@ -852,6 +852,12 @@ ctest --preset debug
 
 A C++20-compatible compiler and CMake 3.21 or newer are required by the project configuration.
 
+## Smart Wi-Fi Assistant
+
+The mobile product direction also includes a Smart Wi-Fi Assistant: a set of features intended to help users understand nearby Wi-Fi networks, evaluate connection conditions and make more informed network choices. This functionality belongs to the Android and iOS applications and their platform-specific system adapters; it is separate from the Linux terminal application described above.
+
+The assistant is designed to provide context and recommendations while keeping the user in control of connection changes. Actual scanning and connection-management capabilities depend on the operating system, device permissions and platform APIs.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
