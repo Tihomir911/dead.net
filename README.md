@@ -790,6 +790,12 @@ The terminal interface is designed for interactive use and refreshes its informa
 
 The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
 
+### Interface and Traffic Monitoring
+
+The interface collector reads Linux network-interface information, including interface type, operational state, MAC address, IPv4/IPv6 addresses, MTU and link-speed data where the system exposes it. The current terminal view presents the most relevant interface summary and allows the user to switch the interface used for traffic sampling.
+
+The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
