@@ -823,6 +823,17 @@ flowchart TB
 
 The collectors are kept separate from terminal rendering so that system data acquisition and presentation can evolve independently.
 
+### Controls
+
+| Key | Action |
+|:---:|---|
+| `N` | Select the next network interface |
+| `P` | Select the previous network interface |
+| `R` | Reset the traffic graph and sampling history |
+| `Q` | Exit the application |
+
+The application expects an interactive terminal. It handles the interrupt signal and exits the terminal loop when the user requests to quit.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
