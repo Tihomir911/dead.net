@@ -858,6 +858,20 @@ The mobile product direction also includes a Smart Wi-Fi Assistant: a set of fea
 
 The assistant is designed to provide context and recommendations while keeping the user in control of connection changes. Actual scanning and connection-management capabilities depend on the operating system, device permissions and platform APIs.
 
+### Smart Wi-Fi — Planned Capabilities
+
+| Capability | Purpose |
+|---|---|
+| Wi-Fi discovery | Present networks and connection information made available by the operating system |
+| Connection quality assessment | Combine available signal and connection indicators into an understandable quality estimate |
+| Network trust assessment | Help distinguish familiar or preferred networks from networks that require additional attention |
+| Intelligent network choice | Recommend a suitable available network using quality and user preferences |
+| Preferred networks | Let users define networks they recognize and prefer |
+| Connection status | Explain the current connection and the information available about it |
+| Battery-aware scanning | Adapt scan activity to platform limits and resource considerations |
+
+The assistant should avoid presenting incomplete system information as certainty. Where an operating system restricts access to scan results or network details, the interface must communicate that limitation rather than imply that every nearby network can always be inspected.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
