@@ -772,6 +772,12 @@ flowchart TD
 
 Recommendations do not silently override the user's choice. Connection changes must use supported operating-system mechanisms and respect any required system confirmation.
 
+## Linux CLI
+
+The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
+
+The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
