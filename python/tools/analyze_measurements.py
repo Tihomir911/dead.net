@@ -174,16 +174,23 @@ for i in total_measurements:
 
 current_zone = []
 dead_zone = []
+session_id_zone = None
 print("\n === МЕРТВЫЕ ЗОНЫ === ")
-dead_zones = cursor.execute("SELECT session_id , latitude , longitude , measured_at , status FROM measurements ORDER BY measured_at ASC")
+dead_zones = cursor.execute("SELECT id , session_id , latitude , longitude , measured_at , status FROM measurements ORDER BY session_id ASC ,  measured_at ASC")
 dead_zones = dead_zones.fetchall()
 
 for i in dead_zones:
-    if i[4] == 'error':
-        current_zone.append(i)
-    if i[4] == 'success' and current_zone:
+    if i[1] != session_id_zone and current_zone:
         dead_zone.append(current_zone)
         current_zone = []
+        
+    if i[5] == 'error':
+        current_zone.append(i)
+    if i[5] == 'success' and current_zone:
+        dead_zone.append(current_zone)
+        current_zone = []
+    session_id_zone = i[1]
+
 if current_zone:
     dead_zone.append(current_zone)
 print(f"всего зон - {len(dead_zone)}")
