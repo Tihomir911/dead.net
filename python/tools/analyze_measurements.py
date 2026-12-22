@@ -1,7 +1,7 @@
 import sqlite3
 from pathlib import Path
 import sys
-
+from datetime import datetime
 print("\n--- DEAD.NET ANALYSIS ---")
 
 connect = Path(__file__).resolve().parent
@@ -194,9 +194,24 @@ for i in dead_zones:
 if current_zone:
     dead_zone.append(current_zone)
 print(f"всего зон - {len(dead_zone)}")
+
 for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
-    print(f"зона №{i} - {len(conclution_dead_zone)} измерение")
+    first_time = datetime.fromisoformat(conclution_dead_zone[0][4])
+    end_time = datetime.fromisoformat(conclution_dead_zone[-1][4])
+    all_time = end_time - first_time
+
     
+    start_lat = conclution_dead_zone[0][2]
+    stop_lat = conclution_dead_zone[-1][2]
+    start_lon = conclution_dead_zone[0][3]
+    stop_lon = conclution_dead_zone[-1][3]
+    if start_lat is None or stop_lat is None or start_lat is None or stop_lon is None:
+        print("координаты ненайдены")
+        
+    start_coordinates = round(start_lat , 6) , round(start_lon , 6)
+    stop_coordinates = round(stop_lat , 6) , round(stop_lon , 6)
+
+    print(f"зона №{i} - \n количество измерений - {len(conclution_dead_zone)} \n первое измерение - {conclution_dead_zone[0][4]} \n последнее измерение - {conclution_dead_zone[-1][4]} \n продолжительность измерения - {all_time.total_seconds() / 60} - минут \n начальные координаты - {start_coordinates} \n конечные координаты - {stop_coordinates}")
 
 con.close()
 
