@@ -21,10 +21,13 @@ def haversine(start_lat , stop_lat , start_lon , stop_lon ):
     centre_angle = 2 * math.asin(math.sqrt(auxiliary_significance))
 
     distance = Earth * centre_angle
+
+    
     return distance
 
 
-    
+
+ 
 
 print("\n--- DEAD.NET ANALYSIS ---")
 
@@ -230,24 +233,26 @@ for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
     stop_lat = conclution_dead_zone[-1][2]
     start_lon = conclution_dead_zone[0][3]
     stop_lon = conclution_dead_zone[-1][3]
+    
+   
     if start_lat is None or start_lon is None:
         start_coordinates = not_found
     else:
         start_coordinates = round(start_lat , 6) , round(start_lon , 6)
-        
     if stop_lat is None or stop_lon is None:
         stop_coordinates = not_found
     else:
         stop_coordinates = round(stop_lat , 6) , round(stop_lon , 6)
-
+    if start_lat == None or stop_lat == None or start_lon == None or stop_lon == None:
+        haversine_lat_and_lon = not_found
+    else:
+        haversine_lat_and_lon = haversine(start_lat , stop_lat , start_lon , stop_lon)
+        haversine_lat_and_lon = round(haversine_lat_and_lon , 2)
     print(f"зона №{i} - \n количество измерений - {len(conclution_dead_zone)} \n первое измерение - {conclution_dead_zone[0][4]} \n последнее измерение - {conclution_dead_zone[-1][4]} \n продолжительность измерения - {all_time.total_seconds() / 60} - минут \n начальные координаты - {start_coordinates} \n конечные координаты - {stop_coordinates}")
+    print(f"\nпротяженность мертвых зон - {haversine_lat_and_lon}м")
 
 
 
-print(haversine(0 , 0 , 0 , 0))
-print(haversine(0, 1 , 0 ,0)) 
-print(haversine(0 , 0 ,0 ,1))
-print(haversine(60 , 60 , 0 ,1))
 
 
 con.close()
