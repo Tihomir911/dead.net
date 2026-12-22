@@ -203,6 +203,24 @@ The repository also contains a native Linux command-line application, built as a
 
 The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
 
+## Linux CLI
+
+The repository also contains a native Linux command-line application, built as a separate target named `deadnet`. It complements the mobile direction of the project: the mobile applications focus on geographic network-quality mapping, while the CLI provides a compact live view of the current Linux host and its network state.
+
+The terminal interface is designed for interactive use and refreshes its information while running. It uses a restrained dark-terminal presentation with red accents, framed panels and a compact DEAD.NET header.
+
+### Linux CLI — Current Capabilities
+
+| Area | Information |
+|---|---|
+| Host status | Hostname, uptime and overall collection status |
+| Network interfaces | Interface name, type, link state, available IP address and reported link speed |
+| Live traffic | Current download and upload rates for the selected interface |
+| Traffic history | A short rolling RX/TX sparkline built from recent samples |
+| Routing table | IPv4/IPv6 routes, destination, gateway, interface and route metric |
+
+The displayed values are collected from the running Linux system. If a value cannot be read or is not provided by the system, the CLI reports it as unavailable instead of inventing a value.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
