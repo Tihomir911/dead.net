@@ -802,6 +802,27 @@ The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares 
 
 A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
 
+### Linux CLI — Runtime Layout
+
+The terminal layout is split into focused panels. The header shows host identity and uptime; the main area presents interface and traffic information; the routing panel provides a compact view of the active routes.
+
+```mermaid
+flowchart TB
+    A["Linux host"]
+    A --> B["Interface collector"]
+    A --> C["Traffic sampler"]
+    A --> D["Route collector"]
+    A --> E["Network information collector"]
+    B --> F["Terminal UI"]
+    C --> F
+    D --> F
+    E --> F
+    F --> G["Live interface and traffic panels"]
+    F --> H["Routing table panel"]
+```
+
+The collectors are kept separate from terminal rendering so that system data acquisition and presentation can evolve independently.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
