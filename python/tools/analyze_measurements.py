@@ -196,7 +196,7 @@ if current_zone:
 print(f"всего зон - {len(dead_zone)}")
 for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
     print(f"зона №{i} - {len(conclution_dead_zone)} измерение")
-
+    
 
 con.close()
 
