@@ -2,6 +2,7 @@ import sqlite3
 from pathlib import Path
 import sys
 from datetime import datetime
+
 print("\n--- DEAD.NET ANALYSIS ---")
 
 connect = Path(__file__).resolve().parent
@@ -198,18 +199,23 @@ print(f"всего зон - {len(dead_zone)}")
 for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
     first_time = datetime.fromisoformat(conclution_dead_zone[0][4])
     end_time = datetime.fromisoformat(conclution_dead_zone[-1][4])
-    all_time = end_time - first_time
+    all_time = round(end_time - first_time)
 
+    not_found = "координаты ненайдены"
     
     start_lat = conclution_dead_zone[0][2]
     stop_lat = conclution_dead_zone[-1][2]
     start_lon = conclution_dead_zone[0][3]
     stop_lon = conclution_dead_zone[-1][3]
-    if start_lat is None or stop_lat is None or start_lat is None or stop_lon is None:
-        print("координаты ненайдены")
+    if start_lat is None or start_lon is None:
+        start_coordinates = not_found
+    else:
+        start_coordinates = round(start_lat , 6) , round(start_lon , 6)
         
-    start_coordinates = round(start_lat , 6) , round(start_lon , 6)
-    stop_coordinates = round(stop_lat , 6) , round(stop_lon , 6)
+    if stop_lat is None or stop_lon is None:
+        stop_coordinates = not_found
+    else:
+        stop_coordinates = round(stop_lat , 6) , round(stop_lon , 6)
 
     print(f"зона №{i} - \n количество измерений - {len(conclution_dead_zone)} \n первое измерение - {conclution_dead_zone[0][4]} \n последнее измерение - {conclution_dead_zone[-1][4]} \n продолжительность измерения - {all_time.total_seconds() / 60} - минут \n начальные координаты - {start_coordinates} \n конечные координаты - {stop_coordinates}")
 
@@ -308,6 +314,24 @@ con.close()
 
 #  === МЕРТВЫЕ ЗОНЫ === 
 # всего зон - 3
-# зона №1 - 21 измерение
-# зона №2 - 21 измерение
-# зона №3 - 21 измерение
+# зона №1 - 
+#  количество измерений - 21 
+#  первое измерение - 2026-12-14T17:11:42+00:00 
+#  последнее измерение - 2026-12-14T17:31:42+00:00 
+#  продолжительность измерения - 20.0 - минут 
+#  начальные координаты - (45.033813, 38.974339) 
+#  конечные координаты - (45.040911, 38.980965)
+# зона №2 - 
+#  количество измерений - 21 
+#  первое измерение - 2026-12-15T17:05:23+00:00 
+#  последнее измерение - 2026-12-15T17:25:23+00:00 
+#  продолжительность измерения - 20.0 - минут 
+#  начальные координаты - (45.033758, 38.973353) 
+#  конечные координаты - (45.040669, 38.980292)
+# зона №3 - 
+#  количество измерений - 21 
+#  первое измерение - 2026-12-16T01:13:48+00:00 
+#  последнее измерение - 2026-12-16T01:33:48+00:00 
+#  продолжительность измерения - 20.0 - минут 
+#  начальные координаты - (45.033467, 38.974485) 
+#  конечные координаты - (45.040877, 38.981109)
