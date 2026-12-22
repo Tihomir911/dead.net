@@ -834,6 +834,24 @@ The collectors are kept separate from terminal rendering so that system data acq
 
 The application expects an interactive terminal. It handles the interrupt signal and exits the terminal loop when the user requests to quit.
 
+### Build and Run the Linux CLI
+
+The Linux CLI is included by the top-level CMake configuration only when the target system is Linux. The repository provides Debug and Release presets.
+
+```bash
+cmake --preset debug
+cmake --build --preset debug
+./build/debug/apps/linux-cli/deadnet
+```
+
+To run the configured test suite:
+
+```bash
+ctest --preset debug
+```
+
+A C++20-compatible compiler and CMake 3.21 or newer are required by the project configuration.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
