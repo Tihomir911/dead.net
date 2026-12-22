@@ -796,6 +796,12 @@ The interface collector reads Linux network-interface information, including int
 
 The traffic sampler calculates receive (RX) and transmit (TX) rates from interface counters. Recent samples are retained in a bounded in-memory history and rendered as compact live graphs. Switching the selected interface or resetting the graph clears the previous sample history so that rates from different interfaces are not mixed.
 
+### Routing and Network Information
+
+The routing collector reads the Linux IPv4 and IPv6 routing tables and prepares route entries containing destination prefixes, gateways, interface names, metrics and default-route information. The terminal view prioritizes default routes and limits the number of displayed rows to keep the layout readable.
+
+A separate network-information collector is also present in the CLI module. It combines interface and gateway information with the system hostname and DNS server entries parsed from the resolver configuration. The collector distinguishes local resolver stub addresses from directly configured DNS server addresses.
+
 ## Development Principles
 
 - **Data integrity** — Keep measured values, missing data and failed tests distinguishable.
