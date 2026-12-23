@@ -226,7 +226,7 @@ for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
     first_time = datetime.fromisoformat(conclution_dead_zone[0][4])
     end_time = datetime.fromisoformat(conclution_dead_zone[-1][4])
     all_time = end_time - first_time
-
+    distance_hold = 0
     not_found = "координаты ненайдены"
     
     start_lat = conclution_dead_zone[0][2]
@@ -248,8 +248,43 @@ for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
     else:
         haversine_lat_and_lon = haversine(start_lat , stop_lat , start_lon , stop_lon)
         haversine_lat_and_lon = round(haversine_lat_and_lon , 2)
+
+    succes_iteration = 0
+
+    for j in range(len(conclution_dead_zone) -1):
+        currrent_point = conclution_dead_zone[j]
+        next_point = conclution_dead_zone[j+1]
+        current_lat = currrent_point[2]
+        current_lon = currrent_point[3]
+        next_lat = next_point[2]
+        next_lon = next_point[3]
+        
+        if current_lat is None or current_lon is None:
+            continue
+        if next_lat is None or next_lon is None:
+            continue
+        else:
+            
+            conclution_next = haversine(current_lat , next_lat , current_lon , next_lon)
+            distance_hold += conclution_next
+            succes_iteration += 1
+    total_segments = len(conclution_dead_zone) - 1
+    if total_segments == 0:
+        print("недостаточно точек")
+    elif succes_iteration == 0 :
+        print("нет данных")
+    elif succes_iteration < total_segments:
+        print("расчет неполный")
+    else:
+        print("расчет полный")
+    distance_hold = round(distance_hold , 2)
+        
+        
+            
+
     print(f"зона №{i} - \n количество измерений - {len(conclution_dead_zone)} \n первое измерение - {conclution_dead_zone[0][4]} \n последнее измерение - {conclution_dead_zone[-1][4]} \n продолжительность измерения - {all_time.total_seconds() / 60} - минут \n начальные координаты - {start_coordinates} \n конечные координаты - {stop_coordinates}")
     print(f"\nпротяженность мертвых зон - {haversine_lat_and_lon}м")
+    print(f"протяженность мертвых зон по точкам - {distance_hold}м\n")
 
 
 
