@@ -33,7 +33,7 @@ def haversine(start_lat , stop_lat , start_lon , stop_lon ):
 print("\n--- DEAD.NET ANALYSIS ---")
 
 connect = Path(__file__).resolve().parent
-database = connect / "test_all_errors.db"
+database = connect / "test_missing_metrics.db"
 
 if database.is_file():
     try:
@@ -137,16 +137,25 @@ min_ping = cursor.execute("SELECT MIN(ping_ms) FROM measurements")
 min_ping = min_ping.fetchone()[0]
 
 print("\n === donwload === ")
-print(f"максимальная скорость загрузки - {max_speed_download} mbps")
-print(f"минимальная скорость загрузки - {min_speed_download} mbps")
+if max_speed_download is None or min_speed_download is None:
+    print("скорость загрузки не найдена")
+else:
+    print(f"максимальная скорость загрузки - {max_speed_download} mbps")
+    print(f"минимальная скорость загрузки - {min_speed_download} mbps")
 
 print("\n === upload ===")
-print(f"максимальная скорость отдачи - {max_speed_upload} mbps")
-print(f"минимальная скорость отдачи - {min_speed_upload} mbps")
+if max_speed_upload is None or min_speed_upload is None:
+    print("скорость отдачи не найдена")
+else:
+    print(f"максимальная скорость отдачи - {max_speed_upload} mbps")
+    print(f"минимальная скорость отдачи - {min_speed_upload} mbps")
 
 print("\n === ping ===")
-print(f"максимальный пинг - {max_ping} ms")
-print(f"минимальный пинг - {min_ping} ms")
+if max_ping is None or min_ping is None:
+    print("пинг не найден")
+else:
+    print(f"максимальный пинг - {max_ping} ms")   
+    print(f"минимальный пинг - {min_ping} ms")
 
 if pack_loss_measurements is None:
     print("нет данных")
@@ -160,21 +169,20 @@ days_measurements = cursor.execute("SELECT session_date , AVG (download_mbps) , 
 
 days_measurements = days_measurements.fetchall()
 
-
 for i in days_measurements:
     print(f"\n{i[0]} - {i[4]} измерений")
     print(f"без соединения- {i[3]} измерений")
     if i[1] is None:
-        print("нет данных")
-        
-    elif i[2] is None:
-        print("нет данных")
-
+        print("нет данных о загрузке")
     else:
-        avg_download_speeed = round(i[1], 2)
+        avg_download_speed = round(i[1], 2)
+        print(f"средняя скорость соединения - {avg_download_speed} Mbps")
+    if i[2] is None:
+        print("нет данных о отдаче")
+    else:
         avg_upload_speed = round(i[2] , 2 )
-        
-        print(f"средняя скорость соединения - {avg_download_speeed} Mbps\nсредняя скорость отдачи - {avg_upload_speed}Mbps")
+        print(f"\nсредняя скорость отдачи - {avg_upload_speed}Mbps")
+  
 
 print("\n === СТАТИСТИКА ПО ТИПАМ ПОДКЛЮЧЕНИЯ ===")
 
@@ -236,24 +244,25 @@ for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
     all_time = end_time - first_time
     
     distance_hold = 0
-    not_found = "координаты ненайдены"
+    not_found = "координаты не найдены"
+    
     
     start_lat = conclution_dead_zone[0][2]
     stop_lat = conclution_dead_zone[-1][2]
     start_lon = conclution_dead_zone[0][3]
     stop_lon = conclution_dead_zone[-1][3]
     
-   
+    
     if start_lat is None or start_lon is None:
-        start_coordinates = not_found
+        start_coordinates = "нет данных"
     else:
         start_coordinates = round(start_lat , 6) , round(start_lon , 6)
     if stop_lat is None or stop_lon is None:
-        stop_coordinates = not_found
+        stop_coordinates = "нет данных"
     else:
         stop_coordinates = round(stop_lat , 6) , round(stop_lon , 6)
     if start_lat == None or stop_lat == None or start_lon == None or stop_lon == None:
-        haversine_lat_and_lon = not_found
+        haversine_lat_and_lon = "нет данных"
     else:
         haversine_lat_and_lon = haversine(start_lat , stop_lat , start_lon , stop_lon)
         haversine_lat_and_lon = round(haversine_lat_and_lon , 2)
@@ -291,13 +300,9 @@ for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
         distance_output = "расчет полный"
 
     
-    
-        
-        
-            
-
     print(f"зона №{i} - \n количество измерений - {len(conclution_dead_zone)} \n первое измерение - {conclution_dead_zone[0][4]} \n последнее измерение - {conclution_dead_zone[-1][4]} \n продолжительность измерения - {round(all_time.total_seconds() / 60 , 2)} - минут \n начальные координаты - {start_coordinates} \n конечные координаты - {stop_coordinates}")
-    print(f"\nпротяженность мертвых зон- {haversine_lat_and_lon}м")
+    
+    print(f"\nпротяженность мертвых зон в метрах- {haversine_lat_and_lon}")
     print(f"протяженность мертвых зон по точкам- {distance_hold}м ({distance_output})\n")
     
 
