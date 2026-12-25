@@ -11,6 +11,7 @@ def haversine(start_lat , stop_lat , start_lon , stop_lon ):
 
     haversine_start_lon = math.radians(start_lon)
     haversine_stop_lon = math.radians(stop_lon)
+    
     Earth = 6371000
 
     latitude_haversine = haversine_stop_lat - haversine_start_lat
@@ -32,7 +33,7 @@ def haversine(start_lat , stop_lat , start_lon , stop_lon ):
 print("\n--- DEAD.NET ANALYSIS ---")
 
 connect = Path(__file__).resolve().parent
-database = connect / "test_deadnet_v2.db"
+database = connect / "test_all_errors.db"
 
 if database.is_file():
     try:
@@ -41,7 +42,7 @@ if database.is_file():
         print("база данных не найдена")
         sys.exit(1)
 else:
-    print("базы данных не  существует")
+    print("базы данных не существует")
     sys.exit(1)
 
 cursor = con.cursor()
@@ -169,8 +170,6 @@ for i in days_measurements:
     elif i[2] is None:
         print("нет данных")
 
-       
-    
     else:
         avg_download_speeed = round(i[1], 2)
         avg_upload_speed = round(i[2] , 2 )
@@ -195,9 +194,18 @@ for i in total_measurements:
         print(f"успешных измерений - {i[2]}")
         print(f"ошибок - {i[3]}")
         print(f"процент успешных - {formula_precent}%")
-        print(f"средняя загрузка - {round(i[4] , 1)} mbps")
-        print(f"средняя отдача - {round(i[5] , 1)} mbps")
-        print(f"средний пинг - {round(i[6] , 1)} ms")
+        if i[4] is None:
+            print("среднняя загрузка не найдена")
+        else:
+            print(f"средняя загрузка - {round(i[4] , 1)} mbps")
+        if i[5] is None:
+            print("средняя отадача не найдена")
+        else:
+            print(f"средняя отдача - {round(i[5] , 1)} mbps")
+        if i[6] is None:
+            print("средний пинг не найден")
+        else:
+            print(f"средний пинг - {round(i[6] , 1)} ms")
 
 current_zone = []
 dead_zone = []
@@ -226,6 +234,7 @@ for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
     first_time = datetime.fromisoformat(conclution_dead_zone[0][4])
     end_time = datetime.fromisoformat(conclution_dead_zone[-1][4])
     all_time = end_time - first_time
+    
     distance_hold = 0
     not_found = "координаты ненайдены"
     
@@ -270,24 +279,27 @@ for i , conclution_dead_zone in enumerate(dead_zone , start= 1):
             succes_iteration += 1
 
     total_segments = len(conclution_dead_zone) - 1
-
-    if total_segments == 0:
-        print("недостаточно точек")
-    elif succes_iteration == 0 :
-        print("нет данных")
-    elif succes_iteration < total_segments:
-        print("расчет неполный")
-    else:
-        print("расчет полный")
     distance_hold = round(distance_hold , 2)
+    if total_segments == 0:
+        distance_output = "недостаточно точек"
+    elif succes_iteration == 0 :
+        distance_output = "нет данных"
+    elif succes_iteration < total_segments:
+
+        distance_output = "расчет неполный"
+    else:
+        distance_output = "расчет полный"
+
+    
+    
         
         
             
 
-    print(f"зона №{i} - \n количество измерений - {len(conclution_dead_zone)} \n первое измерение - {conclution_dead_zone[0][4]} \n последнее измерение - {conclution_dead_zone[-1][4]} \n продолжительность измерения - {all_time.total_seconds() / 60} - минут \n начальные координаты - {start_coordinates} \n конечные координаты - {stop_coordinates}")
-    print(f"\nпротяженность мертвых зон - {haversine_lat_and_lon}м")
-    print(f"протяженность мертвых зон по точкам - {distance_hold}м\n")
-
+    print(f"зона №{i} - \n количество измерений - {len(conclution_dead_zone)} \n первое измерение - {conclution_dead_zone[0][4]} \n последнее измерение - {conclution_dead_zone[-1][4]} \n продолжительность измерения - {round(all_time.total_seconds() / 60 , 2)} - минут \n начальные координаты - {start_coordinates} \n конечные координаты - {stop_coordinates}")
+    print(f"\nпротяженность мертвых зон- {haversine_lat_and_lon}м")
+    print(f"протяженность мертвых зон по точкам- {distance_hold}м ({distance_output})\n")
+    
 
 
 
