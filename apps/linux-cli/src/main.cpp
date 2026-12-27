@@ -386,8 +386,11 @@ namespace {
     void renderHeader(std::size_t width, std::string_view status) {
     
         constexpr std::size_t logoWidth = 37;
+        constexpr std::size_t suffixWidth = 24;
     
-        const std::size_t rightWidth = width > logoWidth + 2 ? width - logoWidth - 2: 30;
+        const std::size_t rightWidth = width > logoWidth + suffixWidth + 6
+            ? width - logoWidth - suffixWidth - 6
+            : 8;
 
         const std::array<std::string_view, 6> logo{
             " ██████╗ ███████╗ █████╗ ██████╗",
@@ -398,9 +401,18 @@ namespace {
             " ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═════╝"
         };
 
+        const std::array<std::string_view, 6> suffix{
+            " .██╗ ███╗   ██╗███████╗",
+            "███║ ████╗  ██║██╔════╝",
+            "╚██║ ██╔██╗ ██║█████╗",
+            " ██║ ██║╚██╗██║██╔══╝",
+            " ██║ ██║ ╚████║███████╗",
+            " ╚═╝ ╚═╝  ╚═══╝╚══════╝"
+        };
+
         const std::array<std::string, 6> info{
     
-            "DEAD.NET / NETWORK MONITOR",
+            "NETWORK MONITOR",
     
             "SYSTEM STATUS: " + std::string(status),
     
@@ -415,23 +427,17 @@ namespace {
 
         for (std::size_t i = 0; i < logo.size(); ++i) {
     
-            std::cout << white << fit(logo[i], logoWidth) << reset << "  ";
+            std::cout << white << fit(logo[i], logoWidth)
+                      << red << fit(suffix[i], suffixWidth) << reset
+                      << "  ";
 
-
-            if (i == 0) {
-
-                std::cout << red;
-
-            } else if (i == 1) {
-
+            if (i == 1) {
                 std::cout << (status == "OPERATIONAL" ? white : red);
-
+            } else if (i == 0) {
+                std::cout << red;
             } else {
-
                 std::cout << gray;
-
             }
-
 
             std::cout << fit(info[i], rightWidth) << reset << '\n';
         }
