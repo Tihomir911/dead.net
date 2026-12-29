@@ -47,10 +47,6 @@ def connect_database(database_name):
     return con
 
 
-con = connect_database("test_deadnet_v2.db")
-
-cursor = con.cursor()
-
 def analyse_conncections(cursor):
     measurements_total = cursor.execute("SELECT COUNT (*) FROM measurements")
     measurements_total = measurements_total.fetchone()[0]
@@ -168,7 +164,6 @@ def analyse_conncections(cursor):
         pack_loss_measurements = round(pack_loss_measurements , 2)
         print(f"средние потери пакетов - {pack_loss_measurements} %")
 
-analyse_conncections(cursor) 
 
 def data_statistic(cursor):
     print("\n=== СТАТИСТИКА ПО ДАТАМ ===")
@@ -191,7 +186,7 @@ def data_statistic(cursor):
             avg_upload_speed = round(i[2] , 2 )
             print(f"\nсредняя скорость отдачи - {avg_upload_speed}Mbps")
   
-data_statistic(cursor)
+
 
 def connection_type(cursor):
     print("\n === СТАТИСТИКА ПО ТИПАМ ПОДКЛЮЧЕНИЯ ===")
@@ -224,7 +219,7 @@ def connection_type(cursor):
                 print("средний пинг не найден")
             else:
                 print(f"средний пинг - {round(i[6] , 1)} ms")
-connection_type(cursor)
+
 
 def detect_dead_zones(cursor):
     current_zone = []
@@ -251,7 +246,7 @@ def detect_dead_zones(cursor):
     print(f"всего зон - {len(dead_zone)}")
     return dead_zone
 
-dead_zone = detect_dead_zones(cursor)
+
 
 
 
@@ -320,14 +315,26 @@ def analyze_dead_zones(dead_zone):
                 
         print(f"\nпротяженность мертвых зон в метрах- {haversine_lat_and_lon}")
         print(f"протяженность мертвых зон по точкам- {distance_hold}м ({distance_output})\n")
-analyze_dead_zones(dead_zone)
+
+def main():
+    con = connect_database("test_missing_metrics.db")
+    cursor = con.cursor()
+    analyse_conncections(cursor) 
+    data_statistic(cursor)
+    connection_type(cursor)
+    dead_zone = detect_dead_zones(cursor)
+    analyze_dead_zones(dead_zone)
+    con.close()
+
+if __name__ == "__main__":
+    main()
+
     
-    
 
 
 
 
-con.close()
+
 
 
 # --- DEAD.NET ANALYSIS ---
