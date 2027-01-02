@@ -20,7 +20,7 @@ namespace deadnet::storage {
     namespace {
 
         using Clock = std::chrono::system_clock;
-
+        
         [[noreturn]] void throwSQLiteError(sqlite3* database, const std::string& operation) {
 
             throw std::runtime_error(operation + ": " + (database != nullptr ? sqlite3_errmsg(database) : "unknown SQLite error"));
@@ -30,36 +30,37 @@ namespace deadnet::storage {
         void checkSQLiteResult(sqlite3* database, int result, const std::string& operation) {
             
             if (result != SQLITE_OK) {
-            
+                
                 throwSQLiteError(database, operation);
-            
+
             }
         
         }
 
         struct StatementDeleter {
-            
+
             void operator()(sqlite3_stmt* statement) const noexcept {
-            
+
                 if (statement != nullptr) {
-            
+
                     sqlite3_finalize(statement);
-            
                 }
+        
             }
         };
 
         using Statement = std::unique_ptr<sqlite3_stmt, StatementDeleter>;
-
+        
         Statement prepareStatement(sqlite3* database, const char* sql) {
-            
-            sqlite3_stmt* rawStatement = nullptr;
 
+            sqlite3_stmt* rawStatement = nullptr;
+            
             const int result = sqlite3_prepare_v2(database, sql, -1, &rawStatement, nullptr);
 
             checkSQLiteResult(database, result, "Failed to prepare SQLite statement");
 
             return Statement(rawStatement);
+        
         }
 
         void checkStepResult(sqlite3* database, int result, const std::string& operation) {
@@ -73,38 +74,38 @@ namespace deadnet::storage {
 
         class Transaction {
 
-        public:
+            public:
 
-            explicit Transaction(sqlite3* database) : database_(database) {
+                explicit Transaction(sqlite3* database) : database_(database) {
 
-                checkSQLiteResult(database_, sqlite3_exec(database_, "BEGIN IMMEDIATE TRANSACTION;", nullptr, nullptr, nullptr), "Failed to begin SQLite transaction");
+                    checkSQLiteResult(database_, sqlite3_exec(database_, "BEGIN IMMEDIATE TRANSACTION;", nullptr, nullptr, nullptr), "Failed to begin SQLite transaction");
             
-            }
-
-            ~Transaction() {
-                if (!committed_) {
-                    
-                    sqlite3_exec(database_, "ROLLBACK;", nullptr, nullptr, nullptr);
-                
                 }
-            }
 
-            Transaction(const Transaction&) = delete;
-            Transaction& operator=(const Transaction&) = delete;
-
-            void commit() {
+                ~Transaction() {
+                    if (!committed_) {
+                    
+                        sqlite3_exec(database_, "ROLLBACK;", nullptr, nullptr, nullptr);
                 
-                checkSQLiteResult(database_, sqlite3_exec(database_, "COMMIT;", nullptr, nullptr, nullptr), "Failed to commit SQLite transaction");
+                    }
+                }   
 
-                committed_ = true;
-            }
+                Transaction(const Transaction&) = delete;
+                Transaction& operator=(const Transaction&) = delete;
 
-        private:
+                void commit() {
+                
+                    checkSQLiteResult(database_, sqlite3_exec(database_, "COMMIT;", nullptr, nullptr, nullptr), "Failed to commit SQLite transaction");
 
-            sqlite3* database_;
-            bool committed_{false};
+                    committed_ = true;
+                }
 
-        };
+            private:
+
+                sqlite3* database_;
+                bool committed_{false};
+                
+            };
 
         std::tm toUtcTm(std::time_t value) {
             std::tm result{};
